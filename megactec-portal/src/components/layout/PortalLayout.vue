@@ -1,15 +1,27 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 import { useDemoStore } from '@/stores/demo'
 import AppIcon from '@/components/ui/AppIcon.vue'
 
+const auth = useAuthStore()
 const demo = useDemoStore()
 const route = useRoute()
+const router = useRouter()
 const logoUrl = `${import.meta.env.BASE_URL}logo.png`
 const navigation = [
   { to: '/', label: 'Visão geral', icon: 'grid' },
   { to: '/reparacoes', label: 'Reparações', icon: 'tool' },
 ]
+const userInitial = computed(
+  () => auth.user?.displayName.trim().charAt(0).toLocaleUpperCase('pt-PT') || 'D',
+)
+
+async function handleSignOut() {
+  await auth.signOut()
+  await router.push({ name: 'login' })
+}
 </script>
 
 <template>
@@ -94,14 +106,27 @@ const navigation = [
           </p>
           <div class="flex items-center gap-3">
             <div class="hidden text-right sm:block">
-              <p class="text-sm font-medium text-ink">Conta de demonstração</p>
-              <p class="mt-0.5 text-xs text-muted">Dados fictícios</p>
+              <p class="text-sm font-medium text-ink">
+                {{ auth.user?.displayName ?? 'Conta de demonstração' }}
+              </p>
+              <p class="mt-0.5 text-xs text-muted">
+                {{ auth.user?.maskedPhone ?? 'Dados fictícios' }}
+              </p>
             </div>
             <span
               class="flex size-10 items-center justify-center rounded-full border border-orange-200 bg-orange-50 text-sm font-semibold text-brand-ink"
-              aria-label="Conta de demonstração"
-              >D</span
+              aria-hidden="true"
+              >{{ userInitial }}</span
             >
+            <button
+              type="button"
+              class="button-secondary px-3 py-2 text-xs"
+              :disabled="auth.pending"
+              @click="handleSignOut"
+            >
+              <AppIcon name="logout" :size="15" />
+              <span>Terminar sessão</span>
+            </button>
           </div>
         </div>
         <nav aria-label="Navegação móvel" class="flex gap-2 pb-4 lg:hidden">

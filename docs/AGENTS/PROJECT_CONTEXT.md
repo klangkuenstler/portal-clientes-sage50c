@@ -27,7 +27,7 @@ Orange `#FF9017`; font Outfit.
 ## Open questions
 - Complete status catalog from `DSOTransactionStatus.GetStatusRS()` and exact rules for which statuses represent closed/delivered repairs (`isClosed`).
 - Exact `TransDocument` codes in Sage for `PAT` and `Folha de Obra` and whether any other document types participate in repairs.
-- How customer identity will be securely verified and linked to Sage `CustomerID`.
+- Exact SMS/WhatsApp provider and backend rate-limit/retention configuration for the 6-digit phone activation/recovery codes (`DSOCustomer.GetCustomerIDFromPhone`).
 - Availability of quote/invoice PDFs and reliable update/notification triggers.
 
 Document answers here as they are confirmed. Never convert examples into asserted facts.

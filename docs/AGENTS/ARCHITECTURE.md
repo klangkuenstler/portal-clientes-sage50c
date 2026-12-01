@@ -19,6 +19,10 @@ Sage remains authoritative for business data. Do not clone its full database sch
 - **Public vs internal isolation (backend-enforced)**:
   - **Safe for customer display**: `ItemTransaction.Comments` (`Totais → Observações`).
   - **Strictly internal (never return to frontend)**: `Campos Extra` (`ItemTransaction.ExtraFieldList` / `DSOExtraFields`, including `Comentário`, `ESTADO | PRIVADO`, `TECNICO`, `CODIGO AVARIA`, `Trabalho Realizado`, `AGENDAMENTO`, `DATA DE CONCLUSAO`, `COD AV FG`, `COD AB FG`), internal costs, and `DOC COMPRA`.
+- **Account activation & phone verification (`RF01–RF05`)**:
+  - Onboarding and access recovery use a **6-digit single-use activation code** sent to the customer's phone number on file in Sage (`DSOCustomer.GetCustomerIDFromPhone`, checking `MobileTelephone1`/`2` and `Telephone1`..`4`).
+  - Backend stores only a salted hash of the 6-digit code with short expiry, enforces resend cooldowns and attempt limits, returns non-enumerating responses when a phone number is missing or ambiguous, and binds the verified portal account to a single Sage `CustomerID` in portal storage.
+  - SMS/WhatsApp dispatch happens exclusively on the backend; the frontend currently uses a visibly marked demo `AuthService` adapter without sending real SMS messages.
 
 ## Suggested frontend layout (adapt to existing repository)
 ```text

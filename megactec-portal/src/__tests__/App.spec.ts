@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { createPinia } from 'pinia'
+import { createPinia, setActivePinia } from 'pinia'
 import App from '../App.vue'
 import router from '@/router'
+import { useAuthStore } from '@/stores/auth'
 import { useDemoStore } from '@/stores/demo'
 
 let wrapper: VueWrapper
@@ -14,9 +15,15 @@ async function settleRequest() {
 }
 
 async function openPage(path: string) {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  // Router guards require an authenticated session for portal routes.
+  const signedIn = useAuthStore(pinia).signInDemo()
+  await settleRequest()
+  await signedIn
   await router.push(path)
   await router.isReady()
-  wrapper = mount(App, { global: { plugins: [createPinia(), router] } })
+  wrapper = mount(App, { global: { plugins: [pinia, router] } })
 }
 
 beforeEach(() => {
