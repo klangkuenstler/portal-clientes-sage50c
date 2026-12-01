@@ -1,12 +1,16 @@
 import type { Equipment, RepairDetail } from '@/types/repair'
+import { mapSageStatus } from '@/utils/status'
 
-// Entirely synthetic: one demo customer's records, with illustrative status labels.
+// Entirely synthetic: one demo customer's records aligned with Sage 50c PAT / Folha de Obra
+// and UserDefinedImpute (EQUIPAMENTO) structure. Never commit real customer records.
 const washer: Equipment = {
   id: 'demo-equipment-1',
   name: 'Máquina de lavar roupa',
   brand: 'Bosch',
   model: 'Modelo de demonstração A',
   serialNumber: 'DEMO-MLR-001',
+  underWarranty: false,
+  purchaseDate: '2023-05-12',
 }
 
 const dishwasher: Equipment = {
@@ -15,6 +19,8 @@ const dishwasher: Equipment = {
   brand: 'Siemens',
   model: 'Modelo de demonstração B',
   serialNumber: 'DEMO-MLL-002',
+  underWarranty: true,
+  purchaseDate: '2026-02-18',
 }
 
 const oven: Equipment = {
@@ -23,17 +29,21 @@ const oven: Equipment = {
   brand: 'Teka',
   model: null,
   serialNumber: null,
+  underWarranty: null,
+  purchaseDate: null,
 }
 
 export const demoRepairs: RepairDetail[] = [
   {
     id: 'demo-repair-1',
-    displayNumber: 'DEMO-2026-0042',
+    displayNumber: 'PAT DEMO-2026-0042',
+    documentType: 'PAT',
     equipment: washer,
-    status: { label: 'A aguardar peça', tone: 'warning' },
+    status: mapSageStatus('04 AGUARDA MATERIAL'),
     isClosed: false,
     openedAt: '2026-10-20T09:30:00Z',
     updatedAt: '2026-10-29T14:20:00Z',
+    // Maps to Sage Totais -> Observações (ItemTransaction.Comments), never Campos Extra.
     problemDescription: 'O equipamento não escoa a água no final do programa de lavagem.',
     publicNotes: [
       {
@@ -47,23 +57,44 @@ export const demoRepairs: RepairDetail[] = [
         publishedAt: '2026-10-20T09:30:00Z',
       },
     ],
+    statusHistory: [
+      {
+        id: 'demo-hist-1',
+        status: mapSageStatus('04 AGUARDA MATERIAL'),
+        changedAt: '2026-10-29T14:20:00Z',
+      },
+      {
+        id: 'demo-hist-2',
+        status: mapSageStatus('08 OFICINA'),
+        changedAt: '2026-10-20T09:30:00Z',
+      },
+    ],
   },
   {
     id: 'demo-repair-2',
-    displayNumber: 'DEMO-2026-0045',
+    displayNumber: 'FO DEMO-2026-0045',
+    documentType: 'FOLHA_OBRA',
     equipment: dishwasher,
-    status: { label: 'Em diagnóstico', tone: 'info' },
+    status: mapSageStatus('08 OFICINA'),
     isClosed: false,
     openedAt: '2026-10-27T10:00:00Z',
     updatedAt: '2026-10-28T11:45:00Z',
     problemDescription: 'A máquina interrompe o programa antes de terminar.',
     publicNotes: [],
+    statusHistory: [
+      {
+        id: 'demo-hist-3',
+        status: mapSageStatus('08 OFICINA'),
+        changedAt: '2026-10-28T11:45:00Z',
+      },
+    ],
   },
   {
     id: 'demo-repair-3',
-    displayNumber: 'DEMO-2026-0038',
+    displayNumber: 'PAT DEMO-2026-0038',
+    documentType: 'PAT',
     equipment: oven,
-    status: { label: 'Pronta para entrega', tone: 'success' },
+    status: mapSageStatus('A RECEBER'),
     isClosed: false,
     openedAt: '2026-10-15T14:00:00Z',
     updatedAt: '2026-10-26T16:10:00Z',
@@ -75,12 +106,26 @@ export const demoRepairs: RepairDetail[] = [
         publishedAt: '2026-10-26T16:10:00Z',
       },
     ],
+    statusHistory: [
+      {
+        id: 'demo-hist-4',
+        status: mapSageStatus('A RECEBER'),
+        changedAt: '2026-10-26T16:10:00Z',
+      },
+      {
+        id: 'demo-hist-5',
+        status: mapSageStatus('02 TECNICO MARCADA'),
+        changedAt: '2026-10-16T09:00:00Z',
+      },
+    ],
   },
   {
     id: 'demo-repair-4',
-    displayNumber: 'DEMO-2026-0011',
+    displayNumber: 'FO DEMO-2026-0011',
+    documentType: 'FOLHA_OBRA',
     equipment: washer,
-    status: { label: 'Concluída', tone: 'neutral' },
+    // Closed status label in demo; exact Sage closed status code will be validated via GetStatusRS().
+    status: mapSageStatus(undefined, 'Concluída'),
     isClosed: true,
     openedAt: '2026-03-02T10:00:00Z',
     updatedAt: '2026-03-09T15:00:00Z',
@@ -90,6 +135,13 @@ export const demoRepairs: RepairDetail[] = [
         id: 'demo-note-4',
         text: 'O equipamento foi entregue após a conclusão da reparação.',
         publishedAt: '2026-03-09T15:00:00Z',
+      },
+    ],
+    statusHistory: [
+      {
+        id: 'demo-hist-6',
+        status: mapSageStatus(undefined, 'Concluída'),
+        changedAt: '2026-03-09T15:00:00Z',
       },
     ],
   },

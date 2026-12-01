@@ -4,6 +4,7 @@ import { useDemoStore } from '@/stores/demo'
 import { getRepairService } from '@/services'
 import { useResource } from '@/composables/useResource'
 import { formatDate } from '@/utils/format'
+import { formatDocumentType } from '@/utils/status'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import ResourceState from '@/components/ui/ResourceState.vue'
@@ -79,6 +80,12 @@ const {
                 <dt class="text-xs text-muted">Número do processo</dt>
                 <dd class="mt-1.5 text-sm font-medium text-ink">{{ repair.displayNumber }}</dd>
               </div>
+              <div v-if="repair.documentType">
+                <dt class="text-xs text-muted">Tipo de documento</dt>
+                <dd class="mt-1.5 text-sm font-medium text-ink">
+                  {{ formatDocumentType(repair.documentType) }}
+                </dd>
+              </div>
               <div>
                 <dt class="text-xs text-muted">Data de abertura</dt>
                 <dd class="mt-1.5 text-sm font-medium text-ink">
@@ -116,6 +123,24 @@ const {
               Ainda não existem notas públicas para esta reparação.
             </p>
           </section>
+
+          <section
+            v-if="repair.statusHistory?.length"
+            class="panel p-6"
+            aria-labelledby="history-title"
+          >
+            <h2 id="history-title" class="text-lg font-semibold text-ink">Histórico de estados</h2>
+            <ol class="mt-5 space-y-4">
+              <li
+                v-for="entry in repair.statusHistory"
+                :key="entry.id"
+                class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4 last:border-b-0 last:pb-0"
+              >
+                <StatusBadge :status="entry.status" />
+                <span class="text-xs text-muted">{{ formatDate(entry.changedAt, true) }}</span>
+              </li>
+            </ol>
+          </section>
         </div>
 
         <div class="space-y-6">
@@ -144,6 +169,24 @@ const {
                 <dt class="text-xs text-muted">Número de série</dt>
                 <dd class="mt-1 break-words text-sm font-medium text-ink">
                   {{ repair.equipment.serialNumber ?? 'Não disponível' }}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-xs text-muted">Garantia</dt>
+                <dd class="mt-1 text-sm font-medium text-ink">
+                  {{
+                    repair.equipment.underWarranty === true
+                      ? 'Em garantia'
+                      : repair.equipment.underWarranty === false
+                        ? 'Fora de garantia'
+                        : 'Não disponível'
+                  }}
+                </dd>
+              </div>
+              <div v-if="repair.equipment.purchaseDate">
+                <dt class="text-xs text-muted">Data de compra</dt>
+                <dd class="mt-1 text-sm font-medium text-ink">
+                  {{ formatDate(repair.equipment.purchaseDate) }}
                 </dd>
               </div>
             </dl>

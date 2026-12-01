@@ -17,6 +17,7 @@ export function createMockRepairService(scenario: DemoScenario, delayMs = 350): 
       return (await records()).map((repair) => ({
         id: repair.id,
         displayNumber: repair.displayNumber,
+        documentType: repair.documentType,
         equipment: repair.equipment,
         status: repair.status,
         isClosed: repair.isClosed,

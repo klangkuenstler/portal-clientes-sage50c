@@ -4,12 +4,21 @@
 ```text
 Customer browser
   -> Vue 3 SPA (Vue Router, Pinia, Tailwind)
-  -> authenticated backend API (not implemented/confirmed yet)
-  -> Sage integration adapter -> Sage 50c (read-only for customer-facing data)
-  -> portal-owned storage (accounts, mapping, notifications as needed)
+  -> authenticated backend API (not implemented yet)
+  -> Windows x86 .NET Framework Sage adapter (sage-portugal/50c-API: CRTL / MEGA)
+  -> portal-owned storage (accounts, customer-ID mapping, notifications as needed)
 ```
 
-Sage remains authoritative for business data. Do not clone its full database schema into the portal. No direct browser-to-Sage/database connections. Backend authorisation must scope every query and document by the authenticated Sage customer ID.
+Sage remains authoritative for business data. Do not clone its full database schema into the portal. No direct browser-to-Sage/database connections. Backend authorisation must scope every query and document by the authenticated Sage `CustomerID`.
+
+## Verified Sage 50c integration (`50c-API`)
+- **Library & runtime**: `sage-portugal/50c-API` (`S50cAPI22.dll`, `S50cBO22.dll`, `S50cDL22.dll`), running on **Windows x86 .NET Framework** (COM interop) with product `CRTL` (Sage 50c Loja) and company ID `MEGA`. Requires `C:\ProgramData\Sage50\Sage 50.ini` pointing to the Sage data folder (`ShareDataFolder`).
+- **Repair documents**: `Vendas` documents **PAT (`Pedido Assistência Técnica`)** and **Folha de Obra** (`ItemTransaction` / `DSOItemTransaction`).
+- **Equipment (`EQUIPAMENTO`)**: Built-in **Campos de Imputação a Cliente** (`UserDefinedImpute` via `DSOCustomer.GetCustomerImputeList` / `GetCustomerImpute` / `GetCustomerImputeExtractRS`, linked on documents via `ItemTransaction.CustomerImpute`). Verified `DataFields`: `MARCA`, `MODELO`, `CodINDUSTRIAL`, `SN`, `GARANTIA`, `DATA DE COMPRA`, `DOC COMPRA`, `LOJISTA` (plus `CustomerImputeID`, `Description`, `Comments`, `Discontinued`).
+- **Statuses & history**: Configured via `Gestão de estados de documentos` (`ItemTransaction.CurrentStatusID`, `DSOTransactionStatus.GetStatusRS()`, `GetTransactionStatusFlowHistoryRS(...)`). Observed `PAT` statuses: `02 TECNICO MARCADA`, `04 AGUARDA MATERIAL`, `08 OFICINA`, `09 OFICINA VISEU`, `22 CLIENTE INCONTAC` / `CLIENTE INCONTACTAVEL`, `A RECEBER`. Full catalog and `isClosed` rules must be validated against `GetStatusRS()`.
+- **Public vs internal isolation (backend-enforced)**:
+  - **Safe for customer display**: `ItemTransaction.Comments` (`Totais → Observações`).
+  - **Strictly internal (never return to frontend)**: `Campos Extra` (`ItemTransaction.ExtraFieldList` / `DSOExtraFields`, including `Comentário`, `ESTADO | PRIVADO`, `TECNICO`, `CODIGO AVARIA`, `Trabalho Realizado`, `AGENDAMENTO`, `DATA DE CONCLUSAO`, `COD AV FG`, `COD AB FG`), internal costs, and `DOC COMPRA`.
 
 ## Suggested frontend layout (adapt to existing repository)
 ```text
@@ -20,24 +29,46 @@ src/
   stores/
   services/{api.ts,mock/}
   types/
+  utils/{format.ts,status.ts}
   assets/main.css
 ```
 
-## Illustrative types — NOT confirmed Sage schema
+## Portal-facing contract (aligned with verified Sage 50c concepts)
 ```ts
-type RepairStatus = string // validated by backend mapping, not invented enum
+type StatusTone = 'neutral' | 'info' | 'warning' | 'success'
+type RepairDocumentType = 'PAT' | 'FOLHA_OBRA' | string
+
+interface Equipment {
+  id: string // Sage CustomerImputeID
+  name: string // UserDefinedImpute.Description
+  brand: string | null // MARCA
+  model: string | null // MODELO
+  serialNumber: string | null // SN
+  underWarranty?: boolean | null // GARANTIA
+  purchaseDate?: string | null // DATA DE COMPRA
+}
+
+interface RepairStatus {
+  code?: string // Sage CurrentStatusID (validated via GetStatusRS)
+  label: string
+  tone: StatusTone
+}
+
 interface RepairSummary {
   id: string
   displayNumber: string
-  equipmentName: string
+  documentType?: RepairDocumentType
+  equipment: Equipment
   status: RepairStatus
+  isClosed: boolean
   openedAt: string | null
   updatedAt: string | null
 }
+
 interface RepairDetail extends RepairSummary {
-  problemDescription?: string | null
-  publicNotes?: string | null
-  equipment?: { brand?: string; model?: string; serialNumber?: string }
+  problemDescription: string | null // Totais -> Observações (ItemTransaction.Comments)
+  publicNotes: { id: string; text: string; publishedAt: string | null }[]
+  statusHistory?: { id: string; status: RepairStatus; changedAt: string | null }[]
 }
 ```
 
@@ -53,10 +84,10 @@ interface RepairDetail extends RepairSummary {
 ## Database investigation status
 A SQL Server backup called `DWConfiguration` was restored for inspection. Tables observed included `compute_node`, `configuration_properties`, `database_file`, `distribution`, `filegroup`, `node`, `pdw_sp_configure`, `version_history`. This is not validated as the operational Sage database. Do not derive domain tables or integration SQL from it.
 
-## Implemented frontend demo (November 2026)
+## Implemented frontend demo (updated December 2026)
 - The app lives in `megactec-portal/`. Dashboard, repair list/detail and not-found routes are implemented with responsive shared layout components.
-- `src/types/repair.ts` defines a proposed portal contract. It includes equipment, display status (label/tone), a demo open/closed flag, nullable dates and explicitly public notes. These are frontend contract choices, not verified Sage fields or mappings.
+- `src/types/repair.ts` and `src/utils/status.ts` align the portal contract with the verified Sage 50c Loja (`PAT` / `Folha de Obra`, `UserDefinedImpute` / `EQUIPAMENTO` including warranty and purchase date, observed `Estado` codes, public `Observações`, and `statusHistory`). Complete `GetStatusRS()` catalog and `isClosed` rules remain backend-validated.
 - Views access `RepairService.list()` / `get(id)` through `src/services/index.ts`. Only the mock adapter exists; no HTTP endpoints are assumed. The mock list is ordered by latest update and uses one synthetic customer's records.
 - `src/stores/demo.ts` selects normal, empty, error, unauthorised or unavailable scenarios. `useResource` discards stale requests and clears earlier data while reloading. This supports UI demonstrations, not real authentication or access control.
-- A backend implementation must derive the customer scope from the authenticated session, validate Sage state/closure mappings and explicitly sanitise public data. Client routing and fixture selection do not provide security.
-- Authentication screens, backend integration and notification delivery remain future work. The demo does not establish their production readiness.
+- A backend implementation must derive the customer scope from the authenticated session, validate Sage state/closure mappings and explicitly exclude `Campos Extra` / internal fields. Client routing and fixture selection do not provide security.
+- Authentication screens, the Windows x86 `50c-API` backend adapter and notification delivery remain future work. The demo does not establish their production readiness.

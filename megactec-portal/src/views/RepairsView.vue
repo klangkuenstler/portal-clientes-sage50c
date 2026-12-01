@@ -111,8 +111,9 @@ function resetFilters() {
       <RepairList :repairs="filteredRepairs" />
     </ResourceState>
     <p class="mt-5 flex items-start gap-2 text-xs leading-5 text-muted">
-      <AppIcon name="info" :size="15" class="mt-0.5" />Os estados apresentados são exemplos. A
-      correspondência com os estados do Sage será validada na integração.
+      <AppIcon name="info" :size="15" class="mt-0.5" />Dados de demonstração sem ligação ao Sage
+      50c. Os estados refletem estados observados no Sage (PAT / Folha de Obra); o catálogo completo
+      será sincronizado pelo backend.
     </p>
   </ResourceState>
 </template>
