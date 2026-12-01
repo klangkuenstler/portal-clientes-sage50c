@@ -39,5 +39,12 @@ P0: authentication UI, customer dashboard, repair list/detail, equipment summary
 P1: status history, email notifications via backend, quotations/invoices, historical equipment views as integration permits.
 P2: SMS, social login, advanced preferences, extra document features.
 
+## Model routing (Claude Code only)
+The main session runs on Claude Opus 5.5 and does feature work itself. Delegate to the subagents in `.claude/agents/` without being asked:
+- `explorer` (Haiku 5.5): read-only searches and file summaries before an edit.
+- `implementer` (Sonnet 5.5): well-scoped routine changes whose design is already decided (single components, UI states, tests, pt-PT copy, lint/type fixes, docs sync).
+- `sage-architect` (Fable 5.2): design of the API contract, auth or customer isolation, and a review of any change to `src/services/`, auth stores or router guards before committing it.
+Other tools (OpenCode) ignore this section.
+
 ## Response format for coding tasks
 Summarise changes, files touched, validation commands/results, and any outstanding assumptions or integration blockers. Do not claim functionality is production-ready based on mock data.
