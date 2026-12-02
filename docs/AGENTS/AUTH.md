@@ -85,9 +85,13 @@ Identifier is email or phone, plus password; checks only the portal database. Ev
 5. Real SMS provider (Megactec decision). Until then the demo must state that SMS is simulated.
 6. Google/Apple login (RF06/RF07): out of scope.
 
-## 9. Open questions
-- SMS provider, cost, and whether WhatsApp is acceptable.
-- Customers with no mobile, or one number on several customers: how staff fix the data, and whether manual activation is needed.
-- Email verification before email notifications (RF41) — suggested P1.
-- GDPR consent text and retention for `AuthEvent` and expired challenges.
-- *To verify:* whether `GetCustomerIDFromPhone` returns only the first match; if so, ambiguous numbers cannot be detected with it alone.
+## 9. Decisions and open questions
+Decided (team, December 2026):
+- **Code delivery:** Megactec pays for message delivery. WhatsApp is acceptable as a channel. The provider is still open; keep delivery behind a `CodeSender` interface so SMS or WhatsApp can be plugged in.
+- **Manual activation:** accepted as a last resort (not preferred) for customers with no mobile, or whose number is on several customers. Megactec staff generate a one-time activation code for a specific `CustomerID` and hand it over directly. Low priority; the portal has no staff UI, so this would be a backend tool.
+- **Email verification:** required before sending email notifications (RF41); P1.
+- **GDPR:** consent text and retention periods for `AuthEvent` and expired challenges must be defined. Still needs Megactec input.
+
+Open:
+- Which SMS/WhatsApp provider. WhatsApp business messaging usually requires a pre-approved message template for verification codes, and charges per message.
+- *To verify:* whether `GetCustomerIDFromPhone` returns only one `CustomerID` when a number is on several customer records. If so, the backend cannot detect shared numbers with it alone, and must find another way in the `50c-API` to list every customer with that number. Test with two synthetic customers sharing a number.
