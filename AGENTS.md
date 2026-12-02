@@ -2,6 +2,8 @@
 
 Read `docs/AGENTS/PROJECT_CONTEXT.md`, `docs/AGENTS/REQUIREMENTS.md`, `docs/AGENTS/ARCHITECTURE.md`, and `docs/AGENTS/DEVELOPMENT.md` before substantial changes. Treat these as project guidance; inspect the actual repository before making assumptions. If docs conflict with code, identify the conflict and ask before destructive changes.
 
+For Sage data, backend integration or domain-model work, also read [docs/AGENTS/SAGE_DATABASE.md](docs/AGENTS/SAGE_DATABASE.md): verified tables, joins, ownership exceptions and unresolved mappings from the restored `MEGA` backup inspected on 2026-11-05.
+
 ## Mission and scope
 Build a customer-facing portal for Megactec, an appliance repair business using Sage 50c. Its primary value is letting customers track repair status without phoning the company. This is a small academic project developed by two people. Prioritise a reliable, demonstrable MVP over feature breadth.
 
@@ -15,7 +17,7 @@ Build a customer-facing portal for Megactec, an appliance repair business using 
 ## Non-negotiable domain rules
 - Sage 50c is the source of truth for customers, repair processes, equipment, statuses, quotations and invoices.
 - The frontend must **never** connect directly to Sage or its database. It calls a backend/API layer.
-- Never invent Sage tables, columns, status codes, API endpoints, or guaranteed integration capabilities. `DWConfiguration` backup inspected earlier contained infrastructure/configuration tables, not validated business tables.
+- Never invent Sage tables, columns, status codes, API endpoints, or guaranteed integration capabilities. Business tables and configured status values have been inspected in the restored `MEGA` database; use `docs/AGENTS/SAGE_DATABASE.md`. Production integration, customer-visible mappings and public text sources remain unconfirmed.
 - Each portal account maps to exactly one Sage customer; backend enforces access control for every resource. Never rely on frontend filtering for security.
 - Never display private/internal Sage observations, internal costs, technician-only notes, or other customers' data. Public observations only when explicitly marked safe by backend.
 - Do not implement customer creation/editing of repairs or equipment, quote acceptance/rejection, payments, or internal Sage operations.
@@ -35,8 +37,8 @@ Build a customer-facing portal for Megactec, an appliance repair business using 
 10. Keep documentation in sync when scope, API contracts or domain assumptions change.
 
 ## Priorities
-P0: authentication UI, customer dashboard, repair list/detail, equipment summary, status and last update, public notes, customer isolation, notification UI, error states.
-P1: status history, email notifications via backend, quotations/invoices, historical equipment views as integration permits.
+P0: authentication UI, customer dashboard, repair list/detail, equipment summary, status and last update, status history (RF26), public notes, customer isolation, notification UI and email delivery via backend, error states.
+P1: account recovery, quotations/invoices, historical equipment views as integration permits.
 P2: SMS, social login, advanced preferences, extra document features.
 
 ## Model routing (Claude Code only)

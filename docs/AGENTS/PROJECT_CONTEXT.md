@@ -12,6 +12,7 @@
 - **Public vs internal note boundary**:
   - **Customer-safe**: `Totais → Observações` (`ItemTransaction.Comments`).
   - **Strictly internal (never expose)**: `Campos Extra` tab (`ExtraFieldList` / `DSOExtraFields`, including `Comentário`, `ESTADO | PRIVADO`, `TECNICO`, `CODIGO AVARIA`, `Trabalho Realizado`, `AGENDAMENTO`, `DATA DE CONCLUSAO`, `COD AV FG`, `COD AB FG`).
+- **Verified schema reference**: [SAGE_DATABASE.md](SAGE_DATABASE.md) records the restored `MEGA` backup inspected on 2026-11-05 — business tables (`SaleTransaction` / `PAT`, `Customer`, `CustomerImpute` / `UserDefinedImpute`, `TransactionStatus`, `TransactionStatusFlowHistory`), joins, ownership mismatches and unresolved mappings. Customer-friendly status labels and closure rules still need validation.
 - Customer communications currently include telephone, email and WhatsApp.
 
 ## Product boundaries
@@ -25,8 +26,11 @@
 Orange `#FF9017`; font Outfit.
 
 ## Open questions
-- Complete status catalog from `DSOTransactionStatus.GetStatusRS()` and exact rules for which statuses represent closed/delivered repairs (`isClosed`).
+- Complete status catalog from `DSOTransactionStatus.GetStatusRS()` and exact rules for which statuses represent closed/delivered repairs (`isClosed`); customer-friendly labels and closure mappings still need validation.
 - Exact `TransDocument` codes in Sage for `PAT` and `Folha de Obra` and whether any other document types participate in repairs.
+- Event ordering, date/time encoding and source timezone for status changes and `TransactionStatusFlowHistory`.
+- How to authorise records when document customer and equipment owner differ (174 `PAT` records in the inspected snapshot).
+- Public assistance-number formatting and grouping of related Sage documents.
 - Exact SMS/WhatsApp provider and backend rate-limit/retention configuration for the 6-digit phone activation/recovery codes (`DSOCustomer.GetCustomerIDFromPhone`).
 - Availability of quote/invoice PDFs and reliable update/notification triggers.
 

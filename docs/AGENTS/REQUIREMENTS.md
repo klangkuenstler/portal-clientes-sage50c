@@ -1,19 +1,20 @@
 # Scope and priorities — working summary
 
-Source of scope: `Requisitos_Funcionais_Portal_Megactec_v0.2.md` (08/10/2026). Keep the original requirements document as authoritative for full RF descriptions; this file is a concise implementation guide. The team has discussed raising status history (RF26) to high priority; confirm the final priority before treating it as a hard milestone.
+Source of scope: [Requisitos Funcionais.md](../Requisitos%20Funcionais.md). Keep that document authoritative for full RF descriptions; this file is a concise implementation guide. It marks status history (RF26) as high priority and account recovery (RF04) as medium priority. Verified Sage source data and remaining integration questions are documented in [SAGE_DATABASE.md](SAGE_DATABASE.md).
 
 ## High priority / MVP
-- RF01–05: registration, verified association to one Sage customer, login, account recovery, logout.
+- RF01–03, RF05: registration, verified association to one Sage customer, login, logout.
 - RF08–12: dashboard, ongoing processes, visual state, link to detail, last update.
-- RF13–22: repair list/detail, assistance process number, opening date, current state, last update, problem description when available, public notes only, associated equipment.
-- RF23–25, RF27–28: obtain/map/display Sage state and refresh when changed.
+- RF13–15, RF17, RF19–22: repair list/detail, assistance process number, current state, problem description when available, public notes only, associated equipment.
+- RF23–28: obtain/map/display Sage state, show status history and refresh when changed.
 - RF29–30: equipment identification, brand/model/serial when available.
 - RF40–42: portal notification, email notification and change-of-status notification (real delivery requires backend).
 - RF48–52: backend-enforced customer isolation and protection of internal information.
 - RF53–58: narrowly scoped Sage data access and handling of failures.
 
 ## Medium / later if feasible
-- RF26: repair status history (proposed upgrade to high priority; confirm).
+- RF04: account recovery.
+- RF16, RF18: opening date and last-update date when available (RF12 remains a high-priority dashboard requirement).
 - RF32–33: warranty and equipment history.
 - RF34–36: quotation read-only view.
 - RF37–38: invoice read-only view and document preview.

@@ -87,7 +87,9 @@ interface RepairDetail extends RepairSummary {
 - Avoid leaking private details through error messages, logs or fixture commits.
 
 ## Database investigation status
-A SQL Server backup called `DWConfiguration` was restored for inspection. Tables observed included `compute_node`, `configuration_properties`, `database_file`, `distribution`, `filegroup`, `node`, `pdw_sp_configure`, `version_history`. This is not validated as the operational Sage database. Do not derive domain tables or integration SQL from it.
+Read [SAGE_DATABASE.md](SAGE_DATABASE.md) before database or integration work. On 2026-11-05, the restored `MEGA` backup was inspected and confirmed to contain business records: `SaleTransaction` (`PAT`) for repair requests, `Customer`, `CustomerImpute` / `UserDefinedImpute` for equipment, and `TransactionStatus` / `TransactionStatusFlowHistory` for states and history. Document identity is `(TransSerial, TransDocument, TransDocNumber)`.
+
+The guide records observed ownership mismatches, missing equipment, private fields and timestamp limitations. It distinguishes schema evidence from unresolved authorisation, public-data and production-integration decisions. `ReportViewsData` contains reporting configuration. The earlier `DWConfiguration` inspection concerned infrastructure tables and is superseded for business-schema discovery.
 
 ## Implemented frontend demo (updated December 2026)
 - The app lives in `megactec-portal/`. Dashboard, repair list/detail and not-found routes are implemented with responsive shared layout components.
