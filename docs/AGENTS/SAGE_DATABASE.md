@@ -140,8 +140,9 @@ Contract: `megactec-portal/src/types/repair.ts`. These are candidate mappings, n
 | `openedAt`, `updatedAt` | Agreed date semantics plus validated time/timezone conversion. |
 | `problemDescription` | Candidate `SaleTransaction.Comments`, after customer-visibility approval. |
 | `publicNotes` | No approved source yet; never populate from private fields. |
+| `statusHistory[]` (`RepairStatusEvent`: `status`, `changedAt`) | `TransactionStatusFlowHistory` (`NewStatusID` + `TransactionStatus`, `DtAlt`/`HrAlt`) for the same document key; ordering, deduplication and timestamp semantics still to be decided. Never expose its `Comments` without a visibility decision. |
 
-RF26 has source history data, but the current frontend contract has no timeline field. Add a deliberate typed API contract when implementing that feature.
+RF26 has source history data, and the frontend contract already has the optional `statusHistory` field (`RepairStatusEvent[]`), currently filled only by mock fixtures. The backend adapter that fills it from `TransactionStatusFlowHistory` is not implemented yet.
 
 Portal accounts, verified customer associations, sessions/recovery and notification delivery/read state belong in portal-owned storage. No portal schema has been implemented or confirmed. The presence of legacy `Customer.Intranet*` fields is not evidence that they provide suitable portal authentication.
 

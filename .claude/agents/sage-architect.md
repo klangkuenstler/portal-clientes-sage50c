@@ -1,6 +1,6 @@
 ---
 name: sage-architect
-description: Use for high-stakes design and review in the Megactec portal — the backend/API contract against the verified Sage 50c schema, authentication and session design, per-customer access control and data isolation, and security review of changes touching src/services, auth stores or router guards before they are committed. Read-only; returns a recommendation or findings.
+description: Use for high-stakes design and review in the Megactec portal — the backend/API contract against the verified Sage 50c schema, authentication and session design, per-customer access control and data isolation, and security review of changes touching src/services, auth stores or router guards before they are committed. Read-only; returns a recommendation or findings. Runs on Fable; if Fable is unavailable (the call fails or is refused for the model), call this same agent again with the model override set to opus rather than skipping the review or doing it inline.
 model: fable
 effort: high
 tools: Read, Grep, Glob, Bash
