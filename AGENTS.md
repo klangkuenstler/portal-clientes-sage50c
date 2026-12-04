@@ -2,7 +2,7 @@
 
 Read `docs/AGENTS/PROJECT_CONTEXT.md`, `docs/AGENTS/REQUIREMENTS.md`, `docs/AGENTS/ARCHITECTURE.md`, and `docs/AGENTS/DEVELOPMENT.md` before substantial changes. Treat these as project guidance; inspect the actual repository before making assumptions. If docs conflict with code, identify the conflict and ask before destructive changes.
 
-For Sage data, backend integration or domain-model work, also read [docs/AGENTS/SAGE_DATABASE.md](docs/AGENTS/SAGE_DATABASE.md): verified tables, joins, ownership exceptions and unresolved mappings from the restored `MEGA` backup inspected on 2026-11-05.
+For Sage data, backend integration or domain-model work, also read [docs/AGENTS/SAGE_DATABASE.md](docs/AGENTS/SAGE_DATABASE.md): verified tables, joins, ownership exceptions and unresolved mappings from the restored `MEGA` backup inspected on 2026-11-05. The proposed backend API (endpoints, isolation rules, status mapping draft, open questions) is in [docs/AGENTS/API_CONTRACT.md](docs/AGENTS/API_CONTRACT.md).
 
 ## Mission and scope
 Build a customer-facing portal for Megactec, an appliance repair business using Sage 50c. Its primary value is letting customers track repair status without phoning the company. This is a small academic project developed by two people. Prioritise a reliable, demonstrable MVP over feature breadth.
@@ -37,8 +37,9 @@ Build a customer-facing portal for Megactec, an appliance repair business using 
 10. Keep documentation in sync when scope, API contracts or domain assumptions change.
 
 ## Priorities
-P0: authentication UI, customer dashboard, repair list/detail, equipment summary, status and last update, status history (RF26), public notes, customer isolation, notification UI and email delivery via backend, error states.
-P1: account recovery, quotations/invoices, historical equipment views as integration permits.
+P0: authentication UI, customer dashboard, repair list/detail with its equipment, status and last update, status history (RF26), PAT observations, customer isolation, notification UI and opt-in email delivery via backend (with email verification), error states.
+P1: account recovery; parts applied on the PAT, without values (provisional, `API_CONTRACT.md` §4.6).
+Out of scope (Megactec decision, 2026-12-03): equipment history, quotations, invoices, current account and any money values.
 P2: SMS, social login, advanced preferences, extra document features.
 
 ## Model routing (Claude Code only)

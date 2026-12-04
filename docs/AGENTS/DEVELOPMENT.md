@@ -38,6 +38,6 @@ Inspect `package.json` for actual script names. Do not add scripts or dependenci
 ## Acceptance checklist
 - Customer sees only their own mock records in demo; real isolation requires backend verification.
 - Dashboard and repair list/detail are coherent and responsive.
-- State and last update visible; public notes never include internal notes.
+- State and last update visible; only the `PAT` observations are shown; never internal notes or extra fields.
 - Loading/empty/error states work.
 - Build and available checks pass, or failures are reported.

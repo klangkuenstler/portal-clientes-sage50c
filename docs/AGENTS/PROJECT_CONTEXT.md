@@ -18,7 +18,7 @@
 ## Product boundaries
 - Customer-only portal for now. No staff/admin dashboard in MVP.
 - One account belongs to one Sage customer; matching by email/phone is a proposed onboarding flow, not proof of identity by itself.
-- Show the customer-friendly process number (e.g. `PAT` / `Folha de Obra` reference without exposing internal Sage movement mechanics), equipment, current state, last update and public notes (`Observações` only).
+- Show the customer-friendly process number (`PAT {série}/{número}`; Folhas de Obra are not shown), equipment, current state, status history, last update and the `PAT` observations (`Observações` only).
 - Desktop-oriented demonstration, responsive on smaller screens.
 - Portuguese (Portugal) customer-facing language.
 

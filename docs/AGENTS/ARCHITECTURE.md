@@ -54,7 +54,7 @@ interface Equipment {
 }
 
 interface RepairStatus {
-  code?: string // Sage CurrentStatusID (validated via GetStatusRS)
+  code?: string // mock only; the HTTP API sends a portal `key`, never the raw Sage StatusID (API_CONTRACT.md §7)
   label: string
   tone: StatusTone
 }
@@ -72,7 +72,6 @@ interface RepairSummary {
 
 interface RepairDetail extends RepairSummary {
   problemDescription: string | null // Totais -> Observações (ItemTransaction.Comments)
-  publicNotes: { id: string; text: string; publishedAt: string | null }[]
   statusHistory?: { id: string; status: RepairStatus; changedAt: string | null }[]
 }
 ```
@@ -82,7 +81,7 @@ interface RepairDetail extends RepairSummary {
 - Never scatter hard-coded sample data across views.
 - Use explicit `loading`, `empty`, `error`, `unauthorised` and `unavailable` states.
 - Dates use unambiguous ISO values in transport; display `pt-PT` local formatting.
-- Backend owns state mapping, sanitisation of public notes, customer authorization and file access.
+- Backend owns state mapping, sanitisation of the `PAT` observations, customer authorization and file access.
 - Never assume polling/webhooks/events exist until verified. UI should be designed to support refresh.
 - Avoid leaking private details through error messages, logs or fixture commits.
 

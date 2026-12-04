@@ -78,7 +78,7 @@ Examples of exact configured values (a subset, not a complete mapping):
 - Read the current state from `SaleTransaction.CurrentStatusID`; use history for the timeline. Four `PAT` headers have an empty status ID, so missing-state handling is needed.
 - **`TransactionStatusFlow`** contains configured transitions, document types and actions. It is configuration, not the event history.
 - Portal-friendly labels, colour tones and `isClosed` still require a validated mapping. Do not equate `PRONTO` with delivered/closed or treat cancellation as successful completion without confirmation.
-- `TransStatus`, `LogicStatus`, `StatusFlags` and `TransactionConverted` also exist on headers; their meaning and filtering rules were not established by this inspection. They are not substitutes for `CurrentStatusID`.
+- `TransStatus`, `LogicStatus`, `StatusFlags` and `TransactionConverted` also exist on headers; their meaning was not established by this inspection. They are not substitutes for `CurrentStatusID`. Megactec decided (2026-12-04) that `PAT` documents with `TransStatus = 1` (423 in the backup) are hidden from the portal, without stating what the flag means.
 - All history rows have a non-null `DtAlt`, but its time component is midnight; all have a separate nonzero `HrAlt`. **Validate the encoding of `HrAlt` and the source timezone before constructing timestamps.** Do not append `Z` to unconverted local dates.
 - No primary/unique index was found on `TransactionStatusFlowHistory`. Do not assume one event per date or a unique `(document, date, status)` key. Stable ordering and notification deduplication need a deliberate backend design.
 - The meanings of opening date and last relevant update remain to be agreed. Candidates include `CreateDate`, `SystemEntryDate`, header modification fields and status-event dates. The existing `RedTekaReport` uses `SystemEntryDate` as receipt date.
@@ -95,9 +95,9 @@ Relevant definitions observed in this installation:
 | 7 | TECNICO | Internal technician information. |
 | 10 | CODIGO AVARIA | Fault code. |
 | 11 | Trabalho Realizado | Work performed; `RedTekaReport` reads `MemoAnswer`. Customer visibility is unconfirmed. |
-| 12 | Comentário | Comments; `RedTekaReport` reads `MemoAnswer`. Customer visibility is unconfirmed. |
+| 12 | Comentário | Comments; `RedTekaReport` reads `MemoAnswer`. Internal: Megactec decided all extra fields are for Megactec and the brands only (2026-12-03). |
 
-`RedTekaReport` uses `SaleTransaction.Comments` as `sintoma` (reported symptom), making it a candidate for `problemDescription`. This does **not** establish that every value is customer-safe. No explicit public-note flag was established by this inspection. Free text in headers, equipment records, history and custom fields must be explicitly approved for customer display by backend policy. Until a source is approved, keep `publicNotes` empty and use nullable descriptions.
+`RedTekaReport` uses `SaleTransaction.Comments` as `sintoma` (reported symptom), making it a candidate for `problemDescription`. On 2026-12-03 Megactec approved showing these `PAT` observations to the customer. Every other free text (equipment records, history `Comments`, extra fields) stays internal. `problemDescription` is nullable; there is no separate public-notes field.
 
 ## 5. Supporting tables and later features
 
@@ -138,8 +138,7 @@ Contract: `megactec-portal/src/types/repair.ts`. These are candidate mappings, n
 | `equipment.brand`, `model`, `serialNumber` | `UserDefinedImpute.MARCA`, `MODELO`, `SN`; preserve missing values as null. |
 | `status.label`, `status.tone`, `isClosed` | `CurrentStatusID` + `TransactionStatus`, through a validated backend mapping. |
 | `openedAt`, `updatedAt` | Agreed date semantics plus validated time/timezone conversion. |
-| `problemDescription` | Candidate `SaleTransaction.Comments`, after customer-visibility approval. |
-| `publicNotes` | No approved source yet; never populate from private fields. |
+| `problemDescription` | `SaleTransaction.Comments` (PAT "Observações"); customer visibility approved by Megactec on 2026-12-03. |
 | `statusHistory[]` (`RepairStatusEvent`: `status`, `changedAt`) | `TransactionStatusFlowHistory` (`NewStatusID` + `TransactionStatus`, `DtAlt`/`HrAlt`) for the same document key; ordering, deduplication and timestamp semantics still to be decided. Never expose its `Comments` without a visibility decision. |
 
 RF26 has source history data, and the frontend contract already has the optional `statusHistory` field (`RepairStatusEvent[]`), currently filled only by mock fixtures. The backend adapter that fills it from `TransactionStatusFlowHistory` is not implemented yet.
