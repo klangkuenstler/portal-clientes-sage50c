@@ -18,7 +18,7 @@ interface StoredDemoAccount {
   id: string
   displayName: string
   phone: string
-  email: string
+  email: string | null
   password: string
 }
 
@@ -141,7 +141,9 @@ export function createMockAuthService(delayMs = 200): AuthService {
     const lowered = trimmed.toLowerCase()
     const phone = normalizePhone(trimmed)
     return accounts.find(
-      (account) => account.email === lowered || (phone.length >= 9 && account.phone === phone),
+      (account) =>
+        (account.email !== null && account.email === lowered) ||
+        (phone.length >= 9 && account.phone === phone),
     )
   }
 
@@ -191,7 +193,8 @@ export function createMockAuthService(delayMs = 200): AuthService {
       await wait()
       const phone = requireValidPhone(payload.phone)
       verifyCode(phone, payload.code)
-      const email = validateEmail(payload.email)
+      const email =
+        payload.notificationEmail === null ? null : validateEmail(payload.notificationEmail)
       validatePasswordStrength(payload.password)
 
       const existing = accounts.find((account) => account.phone === phone)

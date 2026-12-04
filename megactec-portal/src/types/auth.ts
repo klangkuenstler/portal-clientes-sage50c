@@ -27,8 +27,10 @@ export interface RequestPhoneCodeResult {
 export interface ActivateAccountPayload {
   phone: string
   code: string
-  email: string
   password: string
+  // Opt-in for repair-stage email notifications; null when the customer declined.
+  // Phone + password is the login for every account; the email is optional.
+  notificationEmail: string | null
 }
 
 export interface RecoverAccessPayload {

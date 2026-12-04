@@ -1,35 +1,45 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { getAuthErrorMessage, usePhoneOtp } from '@/composables/usePhoneOtp'
 import AuthShell from '@/components/auth/AuthShell.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import PhoneInput from '@/components/auth/PhoneInput.vue'
+import { DEFAULT_PHONE_COUNTRY, composePhone } from '@/utils/phone'
 
 const auth = useAuthStore()
 const router = useRouter()
 const otp = usePhoneOtp()
 
+const dialCode = ref(DEFAULT_PHONE_COUNTRY.dialCode)
+const fullPhone = computed(() => composePhone(otp.phone.value, dialCode.value))
+
+const wantsEmailNotifications = ref<boolean | null>(null)
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 
 async function handleRequestCode() {
-  await otp.requestCode((phone) => auth.requestActivationCode({ phone }))
+  await otp.requestCode(() => auth.requestActivationCode({ phone: fullPhone.value }))
 }
 
 async function handleActivate() {
   otp.errorMessage.value = null
+  if (wantsEmailNotifications.value === null) {
+    otp.errorMessage.value = 'Indique se pretende ser notificado por email.'
+    return
+  }
   if (password.value !== confirmPassword.value) {
     otp.errorMessage.value = 'As palavras-passe não coincidem.'
     return
   }
   try {
     await auth.activateAccount({
-      phone: otp.phone.value,
+      phone: fullPhone.value,
       code: otp.code.value,
-      email: email.value,
       password: password.value,
+      notificationEmail: wantsEmailNotifications.value ? email.value : null,
     })
     await router.push('/')
   } catch (error) {
@@ -65,13 +75,13 @@ async function handleActivate() {
         <label for="activate-phone" class="mb-1.5 block text-xs font-medium text-body"
           >Número de telemóvel</label
         >
-        <input
+        <PhoneInput
           id="activate-phone"
           v-model="otp.phone.value"
+          v-model:dial-code="dialCode"
           type="tel"
           autocomplete="tel"
           placeholder="912 345 678"
-          class="field"
         />
         <p class="mt-1.5 text-xs text-muted">
           Utilize o número fornecido à Megactec aquando do registo da reparação.
@@ -120,9 +130,28 @@ async function handleActivate() {
         />
       </div>
 
-      <div>
+      <fieldset>
+        <legend class="mb-1.5 block text-xs font-medium text-body">
+          Quer ser notificado das fases de reparação do seu equipamento?
+        </legend>
+        <div class="flex gap-6 text-sm text-ink">
+          <label class="flex items-center gap-2">
+            <input v-model="wantsEmailNotifications" type="radio" name="notify" :value="true" />
+            Sim
+          </label>
+          <label class="flex items-center gap-2">
+            <input v-model="wantsEmailNotifications" type="radio" name="notify" :value="false" />
+            Não
+          </label>
+        </div>
+        <p class="mt-1.5 text-xs text-muted">
+          Enviamos um email apenas quando o estado da reparação mudar.
+        </p>
+      </fieldset>
+
+      <div v-if="wantsEmailNotifications">
         <label for="activate-email" class="mb-1.5 block text-xs font-medium text-body"
-          >Email da conta</label
+          >O seu email</label
         >
         <input
           id="activate-email"
@@ -132,6 +161,9 @@ async function handleActivate() {
           placeholder="nome@exemplo.pt"
           class="field"
         />
+        <p v-if="otp.demoCodeHint.value" class="mt-1.5 text-xs text-brand-ink">
+          Demonstração: não são enviados emails reais.
+        </p>
       </div>
 
       <div>
