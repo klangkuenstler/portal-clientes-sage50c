@@ -112,8 +112,7 @@ function resetFilters() {
     </ResourceState>
     <p class="mt-5 flex items-start gap-2 text-xs leading-5 text-muted">
       <AppIcon name="info" :size="15" class="mt-0.5" />Dados de demonstração sem ligação ao Sage
-      50c. Os estados refletem estados observados no Sage (PAT / Folha de Obra); o catálogo completo
-      será sincronizado pelo backend.
+      50c. Os estados usam o mapeamento aprovado pela Megactec para os estados das PAT no Sage.
     </p>
   </ResourceState>
 </template>

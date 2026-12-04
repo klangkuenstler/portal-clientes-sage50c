@@ -48,13 +48,16 @@ describe('repair tracking demo', () => {
     await vi.dynamicImportSettled()
     await settleRequest()
 
-    expect(wrapper.get('h1').text()).toBe('PAT DEMO-2026-0042')
+    expect(wrapper.get('h1').text()).toBe('PAT DEMO/42')
     expect(wrapper.text()).toContain('Pedido de Assistência Técnica (PAT)')
     expect(wrapper.text()).toContain('A aguardar material')
     expect(wrapper.text()).toContain('DEMO-MLR-001')
     expect(wrapper.text()).toContain('Fora de garantia')
     expect(wrapper.text()).toContain('Histórico de estados')
-    expect(wrapper.text()).toContain('A peça necessária à reparação foi encomendada.')
+    expect(wrapper.text()).toContain(
+      'O equipamento não escoa a água no final do programa de lavagem.',
+    )
+    expect(wrapper.text()).not.toContain('Notas da equipa')
   })
 
   it('combines accent-insensitive search with process filters and can reset them', async () => {
@@ -65,8 +68,8 @@ describe('repair tracking demo', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('1 reparação encontrada')
-    expect(wrapper.text()).toContain('FO DEMO-2026-0011')
-    expect(wrapper.text()).not.toContain('PAT DEMO-2026-0042')
+    expect(wrapper.text()).toContain('PAT DEMO/11')
+    expect(wrapper.text()).not.toContain('PAT DEMO/42')
 
     await wrapper.get('#repair-search').setValue('inexistente')
     expect(wrapper.text()).toContain('Nenhuma reparação encontrada')
@@ -102,7 +105,7 @@ describe('repair tracking demo', () => {
       useDemoStore().scenario = scenario
       await settleRequest()
       expect(wrapper.text()).toContain(text)
-      expect(wrapper.text()).not.toContain('PAT DEMO-2026-0042')
+      expect(wrapper.text()).not.toContain('PAT DEMO/42')
     }
     const retry = wrapper
       .findAll('button')
@@ -116,16 +119,16 @@ describe('repair tracking demo', () => {
   it('reloads reused detail routes and handles missing optional data and unknown IDs', async () => {
     await openPage('/reparacoes/demo-repair-2')
     await settleRequest()
-    expect(wrapper.text()).toContain('Ainda não existem notas públicas')
+    expect(wrapper.text()).toContain('A máquina interrompe o programa antes de terminar.')
     await router.push('/reparacoes/demo-repair-3')
     await settleRequest()
-    expect(wrapper.get('h1').text()).toBe('PAT DEMO-2026-0038')
-    expect(wrapper.text()).toContain('A descrição do problema não está disponível.')
+    expect(wrapper.get('h1').text()).toBe('PAT DEMO/38')
+    expect(wrapper.text()).toContain('Sem observações.')
     expect(wrapper.text()).not.toContain('DEMO-MLL-002')
     await router.push('/reparacoes/not-a-demo-record')
     await settleRequest()
     expect(wrapper.text()).toContain('Reparação não encontrada')
-    expect(wrapper.text()).not.toContain('PAT DEMO-2026-0038')
+    expect(wrapper.text()).not.toContain('PAT DEMO/38')
   })
 
   it('offers a way back from unknown routes', async () => {

@@ -38,6 +38,5 @@ export interface RepairStatusEvent {
 
 export interface RepairDetail extends RepairSummary {
   problemDescription: string | null
-  publicNotes: { id: string; text: string; publishedAt: string | null }[]
   statusHistory?: RepairStatusEvent[]
 }

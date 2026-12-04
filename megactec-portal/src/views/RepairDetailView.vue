@@ -93,34 +93,9 @@ const {
                 </dd>
               </div>
             </dl>
-            <h3 class="mt-5 text-xs font-medium text-muted">Problema comunicado</h3>
+            <h3 class="mt-5 text-xs font-medium text-muted">Observações</h3>
             <p class="mt-2 text-sm leading-7 text-body">
-              {{ repair.problemDescription ?? 'A descrição do problema não está disponível.' }}
-            </p>
-          </section>
-
-          <section class="panel p-6" aria-labelledby="notes-title">
-            <div class="flex items-center gap-2.5">
-              <AppIcon name="message" :size="20" class="text-brand-ink" />
-              <h2 id="notes-title" class="text-lg font-semibold text-ink">Notas da equipa</h2>
-            </div>
-            <p class="mt-2 text-xs leading-5 text-muted">
-              Informações partilhadas consigo sobre esta reparação.
-            </p>
-            <ol v-if="repair.publicNotes.length" class="mt-6 space-y-5">
-              <li
-                v-for="note in repair.publicNotes"
-                :key="note.id"
-                class="border-l-2 border-orange-200 pl-4"
-              >
-                <p class="text-xs font-medium text-muted">
-                  {{ formatDate(note.publishedAt, true) }}
-                </p>
-                <p class="mt-2 text-sm leading-7 text-body">{{ note.text }}</p>
-              </li>
-            </ol>
-            <p v-else class="mt-5 rounded-xl bg-surface-muted p-4 text-sm leading-6 text-muted">
-              Ainda não existem notas públicas para esta reparação.
+              {{ repair.problemDescription ?? 'Sem observações.' }}
             </p>
           </section>
 
