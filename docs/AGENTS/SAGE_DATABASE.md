@@ -126,6 +126,12 @@ Quotation/invoice headers and lines therefore use the same tables as repairs. Or
 
 Useful existing **views** to inspect as implementation evidence: `RedTekaReport`, `RedTekaReportItem`, `AMTransactionStatusFlow`, `CustomersView`, `SalesInvoices`, `SalesQuotes`. They are not portal API contracts and can include internal or personal information; avoid exposing their output wholesale.
 
+### `PAT` lines and parts (inspected 2026-12-07)
+- `SaleTransactionDetails` has `ItemID`, `ItemType`, `Description` and `Quantity`. Article names are in `ItemNames` (`ItemID`, `Description`), one row per item (18,837 rows, 18,837 items).
+- `PAT` lines by `ItemType`: 1 → 16,441 (exactly the `E001` lines), 0 → 15,072, -1 → 11 (no matching item).
+- References Megactec identified as not being parts, with their `PAT` line counts: `E001` mão de obra 16,441; `E002` deslocação 1,904; `E0003` carga de gás 346; `EDV01` artigo diverso 369; `MTD01` consumíveis 150.
+- Of the 12,314 remaining lines (5,571 distinct items), 308 have a line `Description` different from `ItemNames.Description`, so line text can be hand-edited. The portal uses the article name (`API_CONTRACT.md` §4.6).
+
 ## 6. Mapping to the current frontend contract
 
 Contract: `megactec-portal/src/types/repair.ts`. These are candidate mappings, not a completed adapter:

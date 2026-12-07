@@ -38,7 +38,7 @@ Build a customer-facing portal for Megactec, an appliance repair business using 
 
 ## Priorities
 P0: authentication UI, customer dashboard, repair list/detail with its equipment, status and last update, status history (RF26), PAT observations, customer isolation, notification UI and opt-in email delivery via backend (with email verification), error states.
-P1: account recovery; parts applied on the PAT, without values (provisional, `API_CONTRACT.md` §4.6).
+P1: account recovery; parts applied on the PAT, without values (`API_CONTRACT.md` §4.6).
 Out of scope (Megactec decision, 2026-12-03): equipment history, quotations, invoices, current account and any money values.
 P2: SMS, social login, advanced preferences, extra document features.
 

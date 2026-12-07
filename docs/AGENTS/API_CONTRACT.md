@@ -15,7 +15,7 @@ Related: `AUTH.md` (sessions, OTP, portal tables), `SAGE_DATABASE.md` (schema), 
 - **Observations.** The `PAT` observations (`SaleTransaction.Comments`) may be shown to the customer. Extra fields (`TransactionExtraFields`) are internal to Megactec and the brands, never shown.
 - **Notifications.** Only when the repair status changes. Email is opt-in: the activation form asks whether the customer wants to be notified about the repair stages and, if yes, asks for their email. Emails are sent from `geral@megactec.pt`.
 - **Status history.** The customer sees the status history of the `PAT` (RF26), starting with the initial state at the opening date, plus the observations. Everything else stays hidden because it could harm Megactec: the extra fields exist for the brands (warranty claims).
-- **Parts.** The customer may see the parts applied on the `PAT`, preferably without values (§4.6, provisional).
+- **Parts.** The customer may see the parts applied on the `PAT`, without values. Labour, travel, gas charge, miscellaneous article and consumables are not parts (§4.6).
 - **Documents.** Only `PAT`. Folhas de Obra (`FO`) are not shown.
 - **`TransStatus = 1`.** `PAT` documents with `TransStatus = 1` are hidden (Megactec, 2026-12-04). The meaning of the flag was not stated; the portal treats these documents as nonexistent.
 - **Equipment of another customer.** When the equipment on a `PAT` is recorded under a different customer, it is not shown.
@@ -235,8 +235,24 @@ Only `PAT`. **[V]** Of 615 `FO` (Folha de Obra) documents, 590 have an empty `Cu
 
 **[V]** 423 `PAT` headers have `TransStatus = 1`, 157 of them still `A RECEBER`. Megactec decided (2026-12-04) that they are hidden, so rule 2 of §2 excludes them everywhere: list, `counts`, detail (404, identical to a foreign ID) and notifications. A document whose `TransStatus` becomes 1 after the customer saw it disappears from the list, and the snapshot poller creates no notification for it. The flag's meaning was not stated; if Megactec later explains it, revisit this rule.
 
-### 4.6 Parts applied (provisional, not P0)
-Megactec allows showing the parts applied on the `PAT`, preferably without values. Not designed yet. Candidate source: the `PAT` lines in `SaleTransactionDetails` (`Description`, `Quantity` **[V columns]**), exposed as `parts: { description: string; quantity: number }[]` on `RepairDetail`, never with any price, cost or discount column. Before implementing, verify which lines are parts and which are labour, travel or other services, and whether line descriptions can contain internal text.
+### 4.6 Parts applied (P1)
+Megactec allows showing the parts applied on the `PAT`, without values (2026-12-03).
+
+```ts
+// added to RepairDetail
+parts: { description: string; quantity: number }[]   // [] when none
+```
+
+**Source.** `SaleTransactionDetails` lines of the `PAT` (full document key), joined to `ItemNames` on `ItemID` **[V]** (one row per item: 18,837 rows, 18,837 items).
+
+**Rules.**
+1. **Excluded references (Megactec, 2026-12-05/07): not parts.** `E001` mão de obra, `E002` deslocação, `E0003` carga de gás, `EDV01` artigo diverso, `MTD01` consumíveis. **[V]** all five exist on `PAT` lines (16,441 / 1,904 / 346 / 369 / 150 lines). Kept in a portal table `PortalExcludedItem(ItemID)` so Megactec can add a reference without a deploy.
+2. **Lines without an item are dropped.** **[V]** 11 `PAT` lines have `ItemType = -1` and no matching item.
+3. **`description` = `ItemNames.Description`, never the line's `Description`.** Megactec stated the line text is always the article name, but **[V]** 308 of the 12,314 remaining lines differ from the article name, so the line text can be hand-edited. Using the article name keeps any hand-typed text away from the customer.
+4. **`quantity` = `SaleTransactionDetails.Quantity`** **[V column]**. Lines of the same `ItemID` are summed; a total ≤ 0 is dropped [D].
+5. **Never returned:** any price, cost, discount, tax or total column, `ItemID`, warehouse, lot or serial data.
+
+`ItemType = 1` matches exactly the `E001` lines **[V]** (16,441), but the exclusion uses the reference list, not `ItemType`, because the other four references have `ItemType = 0`.
 
 ---
 
@@ -381,5 +397,6 @@ Answered on 2026-12-03 (second round): equipment of another customer (hidden), `
 
 Answered on 2026-12-04: `PAT` documents with `TransStatus = 1` are hidden (meaning of the flag not stated).
 
-Still open:
-1. Parts (§4.6): which `PAT` lines are parts and which are labour or services, and can their descriptions contain internal text?
+Answered on 2026-12-05/07: the references that are not parts (§4.6).
+
+Still open: none.
