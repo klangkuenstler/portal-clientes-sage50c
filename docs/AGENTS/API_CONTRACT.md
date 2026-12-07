@@ -44,7 +44,7 @@ interface ApiError {
 }
 
 type ApiErrorCode =
-  // auth (existing AuthErrorCode values kept; the frontend adds 'account-exists' and 'email-in-use' with the HTTP adapter)
+  // auth (same values as the frontend's AuthErrorCode, which includes 'account-exists' and 'email-in-use' since 2026-12-07)
   | 'invalid-credentials' | 'invalid-code' | 'code-expired' | 'rate-limited' | 'validation'
   | 'account-exists' | 'email-in-use'
   // shared
@@ -58,7 +58,7 @@ type ApiErrorCode =
 | 401 | `invalid-credentials` | Login failed (lockout looks identical, `AUTH.md` §4). Must not trigger the global redirect. |
 | 403 | `csrf-rejected` | CSRF header or `Origin` check failed. 403 is never used for resource ownership. |
 | 404 | `not-found` | Missing, another customer's, or malformed ID. **Identical body and status** in all three cases. |
-| 409 | `account-exists`, `email-in-use` | Activation conflict; only reachable after a valid OTP. |
+| 409 | `account-exists`, `email-in-use` | Activation conflict; only reachable after a valid OTP. `email-in-use` only when another account holds the email verified (§3). |
 | 429 | `rate-limited` | With `Retry-After`. |
 | 503 | `unavailable` | Sage adapter unreachable or timed out. Portal-DB-only auth endpoints never return it. |
 | 500 | `error` | Unexpected failure; no exception details. |
@@ -139,7 +139,7 @@ interface PhoneCodeAccepted {                 // identical whether or not the ph
 - `demoCodeHint` is **never** part of the HTTP contract; it stays in the mock.
 - Login by phone requires `PortalAccount.PhoneE164` to be unique among active accounts (unique filtered index). If two accounts ever match, phone login fails.
 
-**Email is optional.** Phone + password is the login every account has. An email exists only if the customer opted in to email notifications at activation; it is unique when present (unique filtered index on the normalised, lower-cased email `WHERE Email IS NOT NULL`, because a plain SQL Server `UNIQUE` allows only one `NULL`). When an email is given, the backend sends a verification link (P0, see §6). Only a **verified** email can be used to log in or receives notifications. An unverified email does not block other accounts: if a verified account claims the same address, the unverified claim is dropped. The login identifier is treated as an email if it contains `@` and as a phone otherwise, never both.
+**Email is optional.** Phone + password is the login every account has. An email exists only if the customer opted in to email notifications at activation; it is unique among **verified** emails (unique filtered index on the normalised, lower-cased email `WHERE EmailVerifiedAt IS NOT NULL`), so several accounts may hold the same address while it is unverified. When an email is given, the backend sends a verification link (P0, see §6). Only a **verified** email can be used to log in or receives notifications. An unverified email does not block other accounts: `email-in-use` is returned only when **another account holds the address verified**. When an account verifies an address, the backend, in the same transaction, clears that address (and invalidates its pending verification token) on every other account holding it unverified. Otherwise anyone could occupy another person's address by activating with it. The login identifier is treated as an email if it contains `@` and as a phone otherwise, never both.
 
 **Email verification endpoints (P0).** `POST /api/me/email/verification` (`{}` → `202`, resends the link); `POST /api/me/email/verify` (`{ token }` → `204`). Single-use token, HMAC stored, 24 h expiry. `notificationEmail: ""` at activation is `400 validation`, not an opt-out; opting out is `null`.
 

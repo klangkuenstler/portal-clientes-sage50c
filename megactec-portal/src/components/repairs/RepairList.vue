@@ -28,11 +28,14 @@ defineProps<{ repairs: RepairSummary[] }>()
             </div>
             <div class="min-w-0">
               <p class="font-medium text-ink group-hover:text-brand-ink">
-                {{ repair.equipment.name }}
+                {{ repair.equipment?.name ?? 'Equipamento não disponível' }}
               </p>
               <p class="mt-1 text-xs text-muted">
-                {{ repair.equipment.brand ?? 'Marca não disponível' }}
-                <span aria-hidden="true">·</span> {{ repair.displayNumber }}
+                <template v-if="repair.equipment">
+                  {{ repair.equipment.brand ?? 'Marca não disponível' }}
+                  <span aria-hidden="true">·</span>
+                </template>
+                {{ repair.displayNumber }}
               </p>
             </div>
           </div>

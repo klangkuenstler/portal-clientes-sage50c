@@ -21,7 +21,7 @@ Covers RF01–RF05, RF48–RF52 and RNF01–RNF07, RNF77, RNF79.
 ## 3. Portal database
 | Table | Main fields |
 |---|---|
-| `PortalAccount` | `Id`, `SageCustomerId` (unique), `Email` (nullable; unique filtered index on the normalised email `WHERE Email IS NOT NULL`; only for opted-in email notifications), `EmailVerifiedAt`, `PhoneE164`, `PasswordHash`, `Status`, `FailedLoginCount`, `LockedUntil`, `PasswordChangedAt`, `LastLoginAt` |
+| `PortalAccount` | `Id`, `SageCustomerId` (unique), `Email` (nullable; unique filtered index on the normalised email `WHERE EmailVerifiedAt IS NOT NULL`, so only verified emails are unique; only for opted-in email notifications), `EmailVerifiedAt`, `PhoneE164`, `PasswordHash`, `Status`, `FailedLoginCount`, `LockedUntil`, `PasswordChangedAt`, `LastLoginAt` |
 | `OtpChallenge` | `Id`, `Purpose` (`activation` / `recovery`), `PhoneE164`, `CandidateCustomerId` (server-side only), `CodeHmac`, `ExpiresAt` (10 min), `Attempts` (max 5), `ConsumedAt`, `RequestIp` |
 | `Session` | `IdHash`, `AccountId`, `CreatedAt`, `LastSeenAt`, `ExpiresAt`, `RevokedAt`, `UserAgent` |
 | `AuthEvent` | audit log: type, account, IP, time, outcome. Never codes or passwords |
@@ -38,7 +38,7 @@ Covers RF01–RF05, RF48–RF52 and RNF01–RNF07, RNF77, RNF79.
 2. `POST /api/auth/activation/complete {phone, code, password, notificationEmail}`. `notificationEmail` is `null` unless the customer answered yes to "Quer ser notificado das fases de reparação do seu equipamento?". When given, the backend sends a verification link.
    1. Verify the code against the latest unused challenge (constant-time compare).
    2. Re-resolve the customer in Sage; it must still match the same `CustomerID`.
-   3. Ensure the customer has no account yet; if it has, point the user to recovery (409).
+   3. Ensure the customer has no account yet; if it has, point the user to recovery (409 `account-exists`). If `notificationEmail` is held **verified** by another account, return 409 `email-in-use`; an unverified claim by another account does not block.
    4. Create the account, open a session, return `AuthUser`.
 
 ### Login (RF03)
@@ -89,7 +89,7 @@ Identifier is phone (every account) or email (only accounts whose email is verif
 Decided (team, December 2026):
 - **Code delivery:** Megactec pays for message delivery. WhatsApp is acceptable as a channel. The provider is still open; keep delivery behind a `CodeSender` interface so SMS or WhatsApp can be plugged in.
 - **Manual activation:** accepted as a last resort (not preferred) for customers with no mobile, or whose number is on several customers. Megactec staff generate a one-time activation code for a specific `CustomerID` and hand it over directly. Low priority; the portal has no staff UI, so this would be a backend tool.
-- **Email verification:** required before sending email notifications (RF41). P0, because email is now an opt-in on the activation form (Megactec, 2026-12-03).
+- **Email verification:** required before sending email notifications (RF41). P0, because email is now an opt-in on the activation form (Megactec, 2026-12-03). Verifying an address clears it, in the same transaction, on every other account holding it unverified, and invalidates their pending tokens.
 - **GDPR:** consent text and retention periods for `AuthEvent` and expired challenges must be defined. Still needs Megactec input.
 
 Open:

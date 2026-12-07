@@ -1,10 +1,11 @@
-// Portal-facing contract aligned with verified Sage 50c Loja (CRTL) concepts.
-// Status closure rules and full GetStatusRS() catalog remain backend-validated.
+// Portal-facing contract, as defined in docs/AGENTS/API_CONTRACT.md §4.1.
+// The backend owns the Sage status mapping; the browser never receives a Sage StatusID.
 export type StatusTone = 'neutral' | 'info' | 'warning' | 'success'
-export type RepairDocumentType = 'PAT' | 'FOLHA_OBRA' | string
+export type RepairDocumentType = 'PAT'
 
 export interface RepairStatus {
-  code?: string
+  // Portal key from the backend's status map (API_CONTRACT.md §7); 'unknown' when unmapped.
+  key: string
   label: string
   tone: StatusTone
 }
@@ -15,15 +16,17 @@ export interface Equipment {
   brand: string | null
   model: string | null
   serialNumber: string | null
-  underWarranty?: boolean | null
-  purchaseDate?: string | null
+  // Always null: warranty is out of scope (API_CONTRACT.md §4.3) and is not displayed.
+  underWarranty: boolean | null
+  purchaseDate: string | null
 }
 
 export interface RepairSummary {
   id: string
   displayNumber: string
-  documentType?: RepairDocumentType
-  equipment: Equipment
+  documentType: RepairDocumentType
+  // null when the PAT has no equipment, or its equipment is recorded under another customer.
+  equipment: Equipment | null
   status: RepairStatus
   isClosed: boolean
   openedAt: string | null
@@ -38,5 +41,5 @@ export interface RepairStatusEvent {
 
 export interface RepairDetail extends RepairSummary {
   problemDescription: string | null
-  statusHistory?: RepairStatusEvent[]
+  statusHistory: RepairStatusEvent[]
 }

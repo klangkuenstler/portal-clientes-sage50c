@@ -31,7 +31,11 @@ const {
   <PageHeader
     eyebrow="Detalhe da reparação"
     :title="repair?.displayNumber ?? 'Consultar reparação'"
-    :description="repair?.equipment.name ?? 'Consulte o estado e as informações do seu processo.'"
+    :description="
+      repair
+        ? (repair.equipment?.name ?? 'Equipamento não disponível')
+        : 'Consulte o estado e as informações do seu processo.'
+    "
   >
     <button class="button-secondary" :disabled="status === 'loading'" @click="refresh">
       <AppIcon name="refresh" :size="16" />Atualizar
@@ -80,7 +84,7 @@ const {
                 <dt class="text-xs text-muted">Número do processo</dt>
                 <dd class="mt-1.5 text-sm font-medium text-ink">{{ repair.displayNumber }}</dd>
               </div>
-              <div v-if="repair.documentType">
+              <div>
                 <dt class="text-xs text-muted">Tipo de documento</dt>
                 <dd class="mt-1.5 text-sm font-medium text-ink">
                   {{ formatDocumentType(repair.documentType) }}
@@ -100,7 +104,7 @@ const {
           </section>
 
           <section
-            v-if="repair.statusHistory?.length"
+            v-if="repair.statusHistory.length"
             class="panel p-6"
             aria-labelledby="history-title"
           >
@@ -126,45 +130,38 @@ const {
               <AppIcon name="appliance" :size="27" />
             </div>
             <h2 id="equipment-title" class="text-lg font-semibold text-ink">Equipamento</h2>
-            <p class="mt-1 text-sm text-muted">{{ repair.equipment.name }}</p>
-            <dl class="mt-5 space-y-4">
-              <div>
-                <dt class="text-xs text-muted">Marca</dt>
-                <dd class="mt-1 text-sm font-medium text-ink">
-                  {{ repair.equipment.brand ?? 'Não disponível' }}
-                </dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted">Modelo</dt>
-                <dd class="mt-1 break-words text-sm font-medium text-ink">
-                  {{ repair.equipment.model ?? 'Não disponível' }}
-                </dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted">Número de série</dt>
-                <dd class="mt-1 break-words text-sm font-medium text-ink">
-                  {{ repair.equipment.serialNumber ?? 'Não disponível' }}
-                </dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted">Garantia</dt>
-                <dd class="mt-1 text-sm font-medium text-ink">
-                  {{
-                    repair.equipment.underWarranty === true
-                      ? 'Em garantia'
-                      : repair.equipment.underWarranty === false
-                        ? 'Fora de garantia'
-                        : 'Não disponível'
-                  }}
-                </dd>
-              </div>
-              <div v-if="repair.equipment.purchaseDate">
-                <dt class="text-xs text-muted">Data de compra</dt>
-                <dd class="mt-1 text-sm font-medium text-ink">
-                  {{ formatDate(repair.equipment.purchaseDate) }}
-                </dd>
-              </div>
-            </dl>
+            <p v-if="!repair.equipment" class="mt-1 text-sm text-muted">
+              Equipamento não disponível
+            </p>
+            <template v-else>
+              <p class="mt-1 text-sm text-muted">{{ repair.equipment.name }}</p>
+              <dl class="mt-5 space-y-4">
+                <div>
+                  <dt class="text-xs text-muted">Marca</dt>
+                  <dd class="mt-1 text-sm font-medium text-ink">
+                    {{ repair.equipment.brand ?? 'Não disponível' }}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-xs text-muted">Modelo</dt>
+                  <dd class="mt-1 break-words text-sm font-medium text-ink">
+                    {{ repair.equipment.model ?? 'Não disponível' }}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-xs text-muted">Número de série</dt>
+                  <dd class="mt-1 break-words text-sm font-medium text-ink">
+                    {{ repair.equipment.serialNumber ?? 'Não disponível' }}
+                  </dd>
+                </div>
+                <div v-if="repair.equipment.purchaseDate">
+                  <dt class="text-xs text-muted">Data de compra</dt>
+                  <dd class="mt-1 text-sm font-medium text-ink">
+                    {{ formatDate(repair.equipment.purchaseDate) }}
+                  </dd>
+                </div>
+              </dl>
+            </template>
           </section>
           <section
             class="rounded-2xl border border-orange-200/70 bg-orange-50/60 p-6"

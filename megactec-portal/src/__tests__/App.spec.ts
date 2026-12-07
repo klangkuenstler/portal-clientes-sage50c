@@ -52,7 +52,9 @@ describe('repair tracking demo', () => {
     expect(wrapper.text()).toContain('Pedido de Assistência Técnica (PAT)')
     expect(wrapper.text()).toContain('A aguardar material')
     expect(wrapper.text()).toContain('DEMO-MLR-001')
-    expect(wrapper.text()).toContain('Fora de garantia')
+    expect(wrapper.text()).not.toMatch(/garantia/i)
+    // The Sage status code behind the label never reaches the page.
+    expect(wrapper.html()).not.toContain('AGUARDA MATERIAL')
     expect(wrapper.text()).toContain('Histórico de estados')
     expect(wrapper.text()).toContain(
       'O equipamento não escoa a água no final do programa de lavagem.',
@@ -76,7 +78,7 @@ describe('repair tracking demo', () => {
     const reset = wrapper.findAll('button').find((button) => button.text() === 'Limpar filtros')!
     await reset.trigger('click')
     await flushPromises()
-    expect(wrapper.text()).toContain('4 reparações encontradas')
+    expect(wrapper.text()).toContain('5 reparações encontradas')
   })
 
   it('clears displayed records on denied access and recovers when the scenario changes', async () => {
@@ -129,6 +131,36 @@ describe('repair tracking demo', () => {
     await settleRequest()
     expect(wrapper.text()).toContain('Reparação não encontrada')
     expect(wrapper.text()).not.toContain('PAT DEMO/38')
+  })
+
+  it('shows a repair without equipment in the dashboard, the list and the detail', async () => {
+    await openPage('/')
+    await settleRequest()
+    const dashboardLink = wrapper.get('a[href="/reparacoes/demo-repair-5"]')
+    expect(dashboardLink.text()).toContain('Equipamento não disponível')
+    expect(dashboardLink.text()).toContain('PAT DEMO/47')
+    // Three distinct equipment records; the repair without equipment adds none.
+    const equipmentStat = wrapper.findAll('h2').find((h) => h.text() === 'Equipamentos')!
+    expect(equipmentStat.element.closest('.panel')!.textContent).toContain('3')
+
+    await router.push('/reparacoes')
+    await vi.dynamicImportSettled()
+    await settleRequest()
+    await wrapper.get('#repair-search').setValue('demo/47')
+    await flushPromises()
+    expect(wrapper.text()).toContain('1 reparação encontrada')
+    expect(wrapper.get('a[href="/reparacoes/demo-repair-5"]').text()).toContain(
+      'Equipamento não disponível',
+    )
+
+    await router.push('/reparacoes/demo-repair-5')
+    await vi.dynamicImportSettled()
+    await settleRequest()
+    expect(wrapper.get('h1').text()).toBe('PAT DEMO/47')
+    const equipmentPanel = wrapper.get('section[aria-labelledby="equipment-title"]')
+    expect(equipmentPanel.text()).toContain('Equipamento não disponível')
+    expect(equipmentPanel.text()).not.toContain('Marca')
+    expect(wrapper.text()).toContain('Visita técnica agendada')
   })
 
   it('offers a way back from unknown routes', async () => {

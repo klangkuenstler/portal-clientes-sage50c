@@ -3,13 +3,14 @@ import { mapSageStatus } from '@/utils/status'
 
 // Entirely synthetic: one demo customer's records aligned with Sage 50c PAT documents
 // and UserDefinedImpute (EQUIPAMENTO) structure. Never commit real customer records.
+// `underWarranty` is always null: warranty is out of scope (API_CONTRACT.md §4.3).
 const washer: Equipment = {
   id: 'demo-equipment-1',
   name: 'Máquina de lavar roupa',
   brand: 'Bosch',
   model: 'Modelo de demonstração A',
   serialNumber: 'DEMO-MLR-001',
-  underWarranty: false,
+  underWarranty: null,
   purchaseDate: '2023-05-12',
 }
 
@@ -19,7 +20,7 @@ const dishwasher: Equipment = {
   brand: 'Siemens',
   model: 'Modelo de demonstração B',
   serialNumber: 'DEMO-MLL-002',
-  underWarranty: true,
+  underWarranty: null,
   purchaseDate: '2026-02-18',
 }
 
@@ -119,7 +120,7 @@ export const demoRepairs: RepairDetail[] = [
     displayNumber: 'PAT DEMO/11',
     documentType: 'PAT',
     equipment: washer,
-    // Closure of '20 ENTREGUE/CONCLUID' is a draft rule pending Megactec validation.
+    // Closure of this status was approved by Megactec on 2026-12-03 (API_CONTRACT.md §7).
     status: mapSageStatus('20 ENTREGUE/CONCLUID'),
     isClosed: true,
     openedAt: '2026-03-02T10:00:00Z',
@@ -135,6 +136,30 @@ export const demoRepairs: RepairDetail[] = [
         id: 'demo-hist-11',
         status: mapSageStatus('A RECEBER'),
         changedAt: '2026-03-02T10:00:00Z',
+      },
+    ],
+  },
+  {
+    id: 'demo-repair-5',
+    displayNumber: 'PAT DEMO/47',
+    documentType: 'PAT',
+    // No equipment on the PAT, or equipment recorded under another customer (API_CONTRACT.md §2).
+    equipment: null,
+    status: mapSageStatus('02 TECNICO MARCADA'),
+    isClosed: false,
+    openedAt: '2026-10-22T08:15:00Z',
+    updatedAt: '2026-10-23T09:40:00Z',
+    problemDescription: 'Pedido de verificação no local.',
+    statusHistory: [
+      {
+        id: 'demo-hist-12',
+        status: mapSageStatus('02 TECNICO MARCADA'),
+        changedAt: '2026-10-23T09:40:00Z',
+      },
+      {
+        id: 'demo-hist-13',
+        status: mapSageStatus('A RECEBER'),
+        changedAt: '2026-10-22T08:15:00Z',
       },
     ],
   },

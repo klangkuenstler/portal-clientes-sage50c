@@ -6,6 +6,7 @@ import { getAuthErrorMessage } from '@/composables/usePhoneOtp'
 import { DEMO_AUTH_EMAIL, DEMO_AUTH_PASSWORD, DEMO_AUTH_PHONE } from '@/services/mock/auth'
 import AuthShell from '@/components/auth/AuthShell.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import PasswordInput from '@/components/auth/PasswordInput.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -84,13 +85,7 @@ async function handleDemoSignIn() {
             >Esqueceu-se da palavra-passe?</RouterLink
           >
         </div>
-        <input
-          id="login-password"
-          v-model="password"
-          type="password"
-          autocomplete="current-password"
-          class="field"
-        />
+        <PasswordInput id="login-password" v-model="password" autocomplete="current-password" />
       </div>
 
       <button type="submit" class="button-primary w-full" :disabled="auth.pending">

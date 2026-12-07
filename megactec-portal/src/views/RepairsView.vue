@@ -33,9 +33,9 @@ const filteredRepairs = computed(() => {
       filter.value === 'all' || (filter.value === 'closed' ? repair.isClosed : !repair.isClosed)
     const searchable = [
       repair.displayNumber,
-      repair.equipment.name,
-      repair.equipment.brand,
-      repair.equipment.model,
+      repair.equipment?.name,
+      repair.equipment?.brand,
+      repair.equipment?.model,
     ].join(' ')
     return matchesFilter && searchText(searchable).includes(term)
   })

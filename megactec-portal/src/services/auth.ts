@@ -13,6 +13,9 @@ export type AuthErrorCode =
   | 'code-expired'
   | 'rate-limited'
   | 'validation'
+  // Activation conflicts (HTTP 409); only reachable after a valid code (API_CONTRACT.md §1.2).
+  | 'account-exists'
+  | 'email-in-use'
   | 'unavailable'
   | 'error'
 

@@ -4,7 +4,10 @@ export interface AuthUser {
   id: string
   displayName: string
   maskedPhone: string
+  // null when the customer did not opt in to email notifications.
   email: string | null
+  // Only a verified email can be used to log in or receives notifications (API_CONTRACT.md §3).
+  emailVerified: boolean
   isDemo: boolean
 }
 

@@ -6,6 +6,7 @@ import { getAuthErrorMessage, usePhoneOtp } from '@/composables/usePhoneOtp'
 import AuthShell from '@/components/auth/AuthShell.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import PhoneInput from '@/components/auth/PhoneInput.vue'
+import PasswordInput from '@/components/auth/PasswordInput.vue'
 import { DEFAULT_PHONE_COUNTRY, composePhone } from '@/utils/phone'
 
 const auth = useAuthStore()
@@ -162,7 +163,8 @@ async function handleActivate() {
           class="field"
         />
         <p v-if="otp.demoCodeHint.value" class="mt-1.5 text-xs text-brand-ink">
-          Demonstração: não são enviados emails reais.
+          Demonstração: não são enviados emails reais. O email fica por verificar e não serve para
+          iniciar sessão.
         </p>
       </div>
 
@@ -170,13 +172,11 @@ async function handleActivate() {
         <label for="activate-password" class="mb-1.5 block text-xs font-medium text-body"
           >Nova palavra-passe</label
         >
-        <input
+        <PasswordInput
           id="activate-password"
           v-model="password"
-          type="password"
           autocomplete="new-password"
           placeholder="Mínimo de 8 caracteres"
-          class="field"
         />
       </div>
 
@@ -184,12 +184,10 @@ async function handleActivate() {
         <label for="activate-confirm" class="mb-1.5 block text-xs font-medium text-body"
           >Confirmar palavra-passe</label
         >
-        <input
+        <PasswordInput
           id="activate-confirm"
           v-model="confirmPassword"
-          type="password"
           autocomplete="new-password"
-          class="field"
         />
       </div>
 

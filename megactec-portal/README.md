@@ -15,26 +15,26 @@ npm run dev
 
 - `/`: dashboard with repair counts, ongoing repairs and equipment summary.
 - `/reparacoes`: repair list, accent-insensitive search and active/closed filters.
-- `/reparacoes/:id`: status, dates, equipment, problem description and public notes.
+- `/reparacoes/:id`: status, status history, dates, equipment and the `PAT` observations.
 - Unknown routes and repair IDs have explicit recovery screens.
 
-All records, process numbers and status labels are synthetic. There is **no authentication, live Sage connection, email delivery or backend authorisation**. The demo contains one fictional customer's records; this is not proof of customer isolation.
+All records and process numbers are synthetic; the status labels are the ones Megactec approved (`../docs/AGENTS/API_CONTRACT.md` §7). Sign-in and account activation are a visibly marked demo that runs in the browser: there is **no real authentication, SMS, live Sage connection, email delivery or backend authorisation**. The demo contains one fictional customer's records; this is not proof of customer isolation.
 
 Open **Demonstração → Testar cenários** at the top of the page to select data, empty, error, unauthorised or unavailable states. The loading state appears during each simulated request. Retry repeats the selected scenario; select **Com dados** to restore the normal demo. Refresh reloads static fixtures and does not imply Sage synchronisation.
 
-For optional-field examples, open the oven repair; for a repair without public notes, open the dishwasher repair. New service requests link to `https://megactec.pt/contact`.
+For optional-field examples and a repair without observations, open the oven repair (`PAT DEMO/38`); for a repair without equipment, open `PAT DEMO/47`. New service requests link to `https://megactec.pt/contact`.
 
 ## Structure
 
 - `src/views/`: dashboard, list, detail and not-found pages.
 - `src/components/`: shared layout, status badges, repair list and resource states.
-- `src/types/repair.ts`: proposed portal-facing domain contract, not a Sage schema.
+- `src/types/repair.ts`: portal-facing domain contract (`../docs/AGENTS/API_CONTRACT.md` §4.1), not a Sage schema.
 - `src/services/index.ts`: service selection boundary; currently always the mock adapter.
 - `src/services/mock/`: synthetic fixtures and simulated failures.
 - `src/stores/demo.ts`: session-only scenario selection.
 - `src/composables/useResource.ts`: loading/error handling and stale-request protection.
 
-Dates are transported as ISO timestamps and displayed in `pt-PT`, using `Europe/Lisbon`. A future backend must map actual Sage states, authorise every resource and return only explicitly public notes. No backend routes or Sage schema are assumed here. See `../docs/AGENTS/ARCHITECTURE.md`.
+Dates are transported as ISO timestamps and displayed in `pt-PT`, using `Europe/Lisbon`. Only `PAT` documents are shown (no Folhas de Obra), and the only free text shown to the customer is the `PAT` observations. A future backend must map the Sage states to portal keys (the browser never receives a Sage status code), authorise every resource and return `equipment: null` when a `PAT` has no equipment or its equipment belongs to another customer. The proposed routes are in `../docs/AGENTS/API_CONTRACT.md`; none is implemented. See `../docs/AGENTS/ARCHITECTURE.md`.
 
 ## Checks
 
@@ -45,6 +45,6 @@ npm run test:unit -- --run
 npm run build
 ```
 
-Tests cover navigation, search/filter combinations, failure recovery, missing records/fields, stale requests and date handling. `npm run lint` applies fixes. The build includes type checking.
+Tests cover navigation, search/filter combinations, failure recovery, missing records/fields (including a repair without equipment), status keys, demo activation and login rules, stale requests and date handling. `npm run lint` applies fixes. The build includes type checking.
 
 The production host must serve `index.html` for client-side routes such as `/reparacoes/demo-repair-1` (SPA history fallback).

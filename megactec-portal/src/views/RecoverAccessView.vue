@@ -4,6 +4,7 @@ import { useAuthStore } from '@/stores/auth'
 import { getAuthErrorMessage, usePhoneOtp } from '@/composables/usePhoneOtp'
 import AuthShell from '@/components/auth/AuthShell.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import PasswordInput from '@/components/auth/PasswordInput.vue'
 
 const auth = useAuthStore()
 const otp = usePhoneOtp()
@@ -123,13 +124,11 @@ async function handleConfirmRecovery() {
           <label for="recover-password" class="mb-1.5 block text-xs font-medium text-body"
             >Nova palavra-passe</label
           >
-          <input
+          <PasswordInput
             id="recover-password"
             v-model="newPassword"
-            type="password"
             autocomplete="new-password"
             placeholder="Mínimo de 8 caracteres"
-            class="field"
           />
         </div>
 
@@ -137,12 +136,10 @@ async function handleConfirmRecovery() {
           <label for="recover-confirm" class="mb-1.5 block text-xs font-medium text-body"
             >Confirmar palavra-passe</label
           >
-          <input
+          <PasswordInput
             id="recover-confirm"
             v-model="confirmPassword"
-            type="password"
             autocomplete="new-password"
-            class="field"
           />
         </div>
 

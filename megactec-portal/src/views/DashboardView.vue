@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useDemoStore } from '@/stores/demo'
+import type { Equipment } from '@/types/repair'
 import { getRepairService } from '@/services'
 import { useResource } from '@/composables/useResource'
 import PageHeader from '@/components/layout/PageHeader.vue'
@@ -15,9 +16,14 @@ const {
   refresh,
 } = useResource(() => getRepairService(demo.scenario).list(), [() => demo.scenario])
 const activeRepairs = computed(() => repairs.value?.filter((repair) => !repair.isClosed) ?? [])
-const equipment = computed(() => [
-  ...new Map(repairs.value?.map((repair) => [repair.equipment.id, repair.equipment])).values(),
-])
+// A repair may have no equipment (API_CONTRACT.md §2 rule 3); those are left out of this summary.
+const equipment = computed(() => {
+  const byId = new Map<string, Equipment>()
+  for (const repair of repairs.value ?? []) {
+    if (repair.equipment) byId.set(repair.equipment.id, repair.equipment)
+  }
+  return [...byId.values()]
+})
 const stats = computed(() => [
   {
     label: 'Reparações em curso',
@@ -128,7 +134,10 @@ const stats = computed(() => [
           <h2 id="equipment-title" class="text-lg font-semibold text-ink">Os seus equipamentos</h2>
           <p class="mt-1 text-sm text-muted">Equipamentos associados às reparações apresentadas.</p>
         </div>
-        <ul class="grid gap-4 md:grid-cols-3">
+        <p v-if="equipment.length === 0" class="panel p-8 text-center text-sm text-muted">
+          Sem equipamentos associados às reparações apresentadas.
+        </p>
+        <ul v-else class="grid gap-4 md:grid-cols-3">
           <li v-for="item in equipment" :key="item.id" class="panel flex gap-3 p-5">
             <AppIcon name="appliance" :size="24" class="mt-0.5 text-muted" />
             <div>

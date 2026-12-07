@@ -19,6 +19,8 @@ interface StoredDemoAccount {
   displayName: string
   phone: string
   email: string | null
+  // The demo has no verification flow: only the seeded account has a verified email.
+  emailVerified: boolean
   password: string
 }
 
@@ -55,6 +57,7 @@ function toAuthUser(account: StoredDemoAccount): AuthUser {
     displayName: account.displayName,
     maskedPhone: maskPhone(account.phone),
     email: account.email,
+    emailVerified: account.email !== null && account.emailVerified,
     isDemo: true,
   }
 }
@@ -62,7 +65,10 @@ function toAuthUser(account: StoredDemoAccount): AuthUser {
 function readPersistedSession(): AuthUser | null {
   try {
     const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY)
-    return raw ? (JSON.parse(raw) as AuthUser) : null
+    if (!raw) return null
+    const stored = JSON.parse(raw) as AuthUser
+    // Sessions saved before `emailVerified` existed are read as unverified.
+    return { ...stored, emailVerified: stored.emailVerified === true }
   } catch {
     return null
   }
@@ -102,6 +108,7 @@ export function createMockAuthService(delayMs = 200): AuthService {
       displayName: 'Cliente Demonstração',
       phone: DEMO_AUTH_PHONE,
       email: DEMO_AUTH_EMAIL,
+      emailVerified: true,
       password: DEMO_AUTH_PASSWORD,
     },
   ]
@@ -116,10 +123,7 @@ export function createMockAuthService(delayMs = 200): AuthService {
   function requireValidPhone(rawPhone: string): string {
     const normalized = normalizePhone(rawPhone)
     if (!isValidPhone(normalized)) {
-      throw new AuthError(
-        'validation',
-        'Indique um número de telemóvel válido (ex.: 912 345 678).',
-      )
+      throw new AuthError('validation', 'Indique um número de telemóvel válido (ex.: 912 345 678).')
     }
     return normalized
   }
@@ -136,15 +140,16 @@ export function createMockAuthService(delayMs = 200): AuthService {
     pendingCodes.delete(phone)
   }
 
-  function findByPhoneOrEmail(identifier: string): StoredDemoAccount | undefined {
+  // An identifier containing '@' is an email, anything else is a phone; never both
+  // (API_CONTRACT.md §3). Email login only matches a verified email.
+  function findByIdentifier(identifier: string): StoredDemoAccount | undefined {
     const trimmed = identifier.trim()
-    const lowered = trimmed.toLowerCase()
+    if (trimmed.includes('@')) {
+      const email = trimmed.toLowerCase()
+      return accounts.find((account) => account.emailVerified && account.email === email)
+    }
     const phone = normalizePhone(trimmed)
-    return accounts.find(
-      (account) =>
-        (account.email !== null && account.email === lowered) ||
-        (phone.length >= 9 && account.phone === phone),
-    )
+    return phone.length >= 9 ? accounts.find((account) => account.phone === phone) : undefined
   }
 
   async function issueDemoCode(payload: RequestPhoneCodePayload) {
@@ -171,7 +176,7 @@ export function createMockAuthService(delayMs = 200): AuthService {
       if (!identifier || !payload.password) {
         throw new AuthError('validation', 'Preencha o email ou telemóvel e a palavra-passe.')
       }
-      const account = findByPhoneOrEmail(identifier)
+      const account = findByIdentifier(identifier)
       if (!account || account.password !== payload.password) {
         throw new AuthError('invalid-credentials', 'Credenciais de demonstração inválidas.')
       }
@@ -192,23 +197,39 @@ export function createMockAuthService(delayMs = 200): AuthService {
     async activateAccount(payload: ActivateAccountPayload) {
       await wait()
       const phone = requireValidPhone(payload.phone)
-      verifyCode(phone, payload.code)
       const email =
         payload.notificationEmail === null ? null : validateEmail(payload.notificationEmail)
       validatePasswordStrength(payload.password)
+      verifyCode(phone, payload.code)
 
-      const existing = accounts.find((account) => account.phone === phone)
-      const account: StoredDemoAccount = existing
-        ? { ...existing, email, password: payload.password }
-        : {
-            id: `demo-user-${accounts.length + 1}`,
-            displayName: 'Cliente Demonstração',
-            phone,
-            email,
-            password: payload.password,
-          }
-      if (!existing) accounts.push(account)
-      else Object.assign(existing, account)
+      // Conflicts come after a valid code, and never change the existing account.
+      if (accounts.some((account) => account.phone === phone)) {
+        throw new AuthError(
+          'account-exists',
+          'Já existe uma conta ativa para este número. Inicie sessão ou recupere o acesso.',
+        )
+      }
+      // Only a verified email blocks: an unverified claim must not let one account occupy
+      // another person's address (API_CONTRACT.md §3).
+      if (
+        email !== null &&
+        accounts.some((account) => account.emailVerified && account.email === email)
+      ) {
+        throw new AuthError(
+          'email-in-use',
+          'Este email já está associado a outra conta. Indique outro email ou continue sem notificações por email.',
+        )
+      }
+
+      const account: StoredDemoAccount = {
+        id: `demo-user-${accounts.length + 1}`,
+        displayName: 'Cliente Demonstração',
+        phone,
+        email,
+        emailVerified: false,
+        password: payload.password,
+      }
+      accounts.push(account)
 
       const user = toAuthUser(account)
       writePersistedSession(user)
