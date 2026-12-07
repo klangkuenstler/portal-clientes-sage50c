@@ -4,7 +4,7 @@ import type { RepairStatus } from '@/types/repair'
 
 const service = createMockRepairService('normal', 0)
 
-// The Sage StatusIDs behind the demo fixtures; none may reach the pages (API_CONTRACT.md §7).
+// The Sage StatusIDs of the statuses the demo shows; none may reach the pages (API_CONTRACT.md §7).
 const SAGE_STATUS_IDS = [
   'A RECEBER',
   '02 TECNICO MARCADA',

@@ -1,3 +1,5 @@
+import type { RepairDocumentType } from '@/types/repair'
+
 const dateFormat = new Intl.DateTimeFormat('pt-PT', {
   day: '2-digit',
   month: 'short',
@@ -19,6 +21,10 @@ export function formatDate(value: string | null, includeTime = false): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return 'Não disponível'
   return (includeTime ? dateTimeFormat : dateFormat).format(date)
+}
+
+export function formatDocumentType(documentType: RepairDocumentType): string {
+  return documentType === 'PAT' ? 'Pedido de Assistência Técnica (PAT)' : 'Processo de reparação'
 }
 
 export function searchText(value: string): string {

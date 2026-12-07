@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate } from '@/utils/format'
+import { formatDate, formatDocumentType } from '@/utils/format'
 
 describe('Portuguese date presentation', () => {
   it('handles missing and invalid dates without misleading fallback dates', () => {
@@ -10,5 +10,11 @@ describe('Portuguese date presentation', () => {
   it('uses the Lisbon date at a summer UTC day boundary', () => {
     expect(formatDate('2026-07-01T23:30:00Z')).toBe(formatDate('2026-07-02T01:00:00Z'))
     expect(formatDate('2026-07-01T23:30:00Z', true)).toContain('00:30')
+  })
+})
+
+describe('Document type presentation', () => {
+  it('formats the repair document type', () => {
+    expect(formatDocumentType('PAT')).toBe('Pedido de Assistência Técnica (PAT)')
   })
 })
