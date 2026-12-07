@@ -248,9 +248,11 @@ parts: { description: string; quantity: number }[]   // [] when none
 **Rules.**
 1. **Excluded references (Megactec, 2026-12-05/07): not parts.** `E001` mão de obra, `E002` deslocação, `E0003` carga de gás, `EDV01` artigo diverso, `MTD01` consumíveis. **[V]** all five exist on `PAT` lines (16,441 / 1,904 / 346 / 369 / 150 lines). Kept in a portal table `PortalExcludedItem(ItemID)` so Megactec can add a reference without a deploy.
 2. **Lines without an item are dropped.** **[V]** 11 `PAT` lines have `ItemType = -1` and no matching item.
-3. **`description` = `ItemNames.Description`, never the line's `Description`.** Megactec stated the line text is always the article name, but **[V]** 308 of the 12,314 remaining lines differ from the article name, so the line text can be hand-edited. Using the article name keeps any hand-typed text away from the customer. Megactec agreed with this rule (2026-12-07).
-4. **`quantity` = `SaleTransactionDetails.Quantity`** **[V column]**. Lines of the same `ItemID` are summed; a total ≤ 0 is dropped [D].
+3. **`description` = `ItemNames.Description`, never the line's `Description`.** Megactec stated the line text is always the article name, but **[V]** 308 of the 12,314 remaining lines differ from the article name, so the line text can be hand-edited. Using the article name keeps any hand-typed text away from the customer. Megactec agreed with this rule (2026-12-07). The article names are suitable to show to the customer [D] (development team's knowledge, 2026-12-07; not a formal Megactec answer).
+4. **`quantity` = `SaleTransactionDetails.Quantity`** **[V column]**. Lines of the same `ItemID` are summed; a total ≤ 0 is dropped [D]. **[V]** (2026-12-07) none of the 12,303 part lines left after rules 1 and 2 has a fractional or non-positive quantity; all are between 1 and 10, and `UnitOfSaleID` is `UNI` on 12,302 of them (`A` on 1). The portal therefore shows a whole number and no unit; the unit is not returned.
 5. **Never returned:** any price, cost, discount, tax or total column, `ItemID`, warehouse, lot or serial data.
+
+**Open `PAT`: planned and/or applied [D].** The lines of a `PAT` that is still open can be parts already applied, parts only planned, or both; Sage data inspected so far does not tell them apart (development team's knowledge, 2026-12-07; not a formal Megactec answer). Customer-facing text must not state that the parts of an open repair were applied. The current page title "Peças aplicadas" does, on open repairs; its wording is still to be decided.
 
 `ItemType = 1` matches exactly the `E001` lines **[V]** (16,441), but the exclusion uses the reference list, not `ItemType`, because the other four references have `ItemType = 0`.
 
@@ -399,4 +401,6 @@ Answered on 2026-12-04: `PAT` documents with `TransStatus = 1` are hidden (meani
 
 Answered on 2026-12-05/07: the references that are not parts (§4.6).
 
-Still open: none.
+Settled without asking Megactec, on 2026-12-07 (§4.6): part quantities are whole numbers in a single unit (verified in the restored `MEGA`); article names are suitable for the customer, and the lines of an open `PAT` are planned and/or applied parts (both from the development team's knowledge).
+
+Still open: none for Megactec. Internal: the wording of the parts section for an open repair (§4.6).
