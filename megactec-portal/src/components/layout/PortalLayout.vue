@@ -1,21 +1,44 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useDemoStore } from '@/stores/demo'
+import { useNotificationsStore } from '@/stores/notifications'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import UnreadBadge from '@/components/notifications/UnreadBadge.vue'
 
 const auth = useAuthStore()
 const demo = useDemoStore()
+const notifications = useNotificationsStore()
 const route = useRoute()
 const router = useRouter()
 const logoUrl = `${import.meta.env.BASE_URL}logo.png`
 const navigation = [
   { to: '/', label: 'Visão geral', icon: 'grid' },
   { to: '/reparacoes', label: 'Reparações', icon: 'tool' },
+  { to: '/notificacoes', label: 'Notificações', icon: 'bell' },
 ]
+// The counter belongs to the notifications entry only, and is hidden at zero or when unknown.
+const unreadFor = (to: string) => (to === '/notificacoes' ? (notifications.unreadCount ?? 0) : 0)
 const userInitial = computed(
   () => auth.user?.displayName.trim().charAt(0).toLocaleUpperCase('pt-PT') || 'D',
+)
+
+// A counter never survives a change of account; it is reloaded when the demo scenario changes
+// and refreshed on each navigation, since nothing pushes notifications to the browser.
+watch(
+  [() => auth.user?.id, () => demo.scenario],
+  ([userId]) => {
+    notifications.reset()
+    if (userId) void notifications.refreshUnreadCount()
+  },
+  { immediate: true },
+)
+watch(
+  () => route.path,
+  () => {
+    if (auth.user) void notifications.refreshUnreadCount()
+  },
 )
 
 async function handleSignOut() {
@@ -63,6 +86,7 @@ async function handleSignOut() {
             :class="{ 'text-brand-ink': item.to === '/' ? isExactActive : isActive }"
           />
           {{ item.label }}
+          <UnreadBadge v-if="unreadFor(item.to)" :count="unreadFor(item.to)" class="ml-auto" />
         </RouterLink>
       </nav>
 
@@ -134,13 +158,17 @@ async function handleSignOut() {
             v-for="item in navigation"
             :key="item.to"
             :to="item.to"
-            class="nav-item flex-1 justify-center"
+            class="nav-item flex-1 flex-col justify-center gap-1 px-2 text-xs sm:flex-row sm:gap-3 sm:px-3 sm:text-sm"
             :class="{
               'nav-item-active':
                 item.to === '/' ? route.path === '/' : route.path.startsWith(item.to),
             }"
           >
-            <AppIcon :name="item.icon" :size="17" />{{ item.label }}
+            <span class="flex items-center gap-1.5">
+              <AppIcon :name="item.icon" :size="17" />
+              <UnreadBadge v-if="unreadFor(item.to)" :count="unreadFor(item.to)" />
+            </span>
+            {{ item.label }}
           </RouterLink>
         </nav>
       </header>

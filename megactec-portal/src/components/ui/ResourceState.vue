@@ -9,9 +9,16 @@ const props = withDefaults(
     empty?: boolean
     emptyTitle?: string
     emptyDescription?: string
+    emptyIcon?: string
+    loadingTitle?: string
+    unavailableDescription?: string
   }>(),
   {
     empty: false,
+    emptyIcon: 'tool',
+    loadingTitle: 'A carregar reparações…',
+    unavailableDescription:
+      'Não é possível consultar as reparações neste momento. Tente novamente mais tarde.',
     emptyTitle: 'Ainda não existem reparações',
     emptyDescription: 'As reparações associadas à sua conta serão apresentadas aqui.',
   },
@@ -22,7 +29,7 @@ const message = computed(() => {
   switch (props.status) {
     case 'loading':
       return {
-        title: 'A carregar reparações…',
+        title: props.loadingTitle,
         description: 'Aguarde um momento.',
         icon: 'refresh',
       }
@@ -42,8 +49,7 @@ const message = computed(() => {
     case 'unavailable':
       return {
         title: 'Serviço temporariamente indisponível',
-        description:
-          'Não é possível consultar as reparações neste momento. Tente novamente mais tarde.',
+        description: props.unavailableDescription,
         icon: 'clock',
       }
     case 'not-found':
@@ -54,7 +60,7 @@ const message = computed(() => {
         icon: 'search',
       }
     default:
-      return { title: props.emptyTitle, description: props.emptyDescription, icon: 'tool' }
+      return { title: props.emptyTitle, description: props.emptyDescription, icon: props.emptyIcon }
   }
 })
 </script>

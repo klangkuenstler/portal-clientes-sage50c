@@ -45,6 +45,12 @@ const router = createRouter({
       meta: { title: 'Detalhe da reparação', requiresAuth: true },
     },
     {
+      path: '/notificacoes',
+      name: 'notifications',
+      component: () => import('@/views/NotificationsView.vue'),
+      meta: { title: 'Notificações', requiresAuth: true },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),

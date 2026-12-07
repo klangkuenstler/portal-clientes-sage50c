@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { RepairSummary, StatusTone } from '@/types/repair'
-defineProps<{ status: RepairSummary['status'] }>()
+// Only the label and the tone are shown, so the badge also serves statuses that are not a repair's.
+defineProps<{ status: Pick<RepairSummary['status'], 'label' | 'tone'> }>()
 
 const tones: Record<StatusTone, string> = {
   neutral: 'bg-stone-100 text-stone-600 ring-stone-200',

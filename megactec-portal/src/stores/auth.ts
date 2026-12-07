@@ -63,6 +63,11 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
   }
 
+  // Not through `run`: a slow request here must not disable sign-out.
+  function resendEmailVerification() {
+    return getAuthService().resendEmailVerification()
+  }
+
   return {
     user,
     initialized,
@@ -76,5 +81,6 @@ export const useAuthStore = defineStore('auth', () => {
     requestRecoveryCode,
     confirmRecovery,
     signOut,
+    resendEmailVerification,
   }
 })

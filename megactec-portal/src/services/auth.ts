@@ -38,4 +38,7 @@ export interface AuthService {
   requestRecoveryCode(payload: RequestPhoneCodePayload): Promise<RequestPhoneCodeResult>
   confirmRecovery(payload: RecoverAccessPayload): Promise<void>
   signOut(): Promise<void>
+  // POST /api/me/email/verification: asks the backend to send the confirmation link again to
+  // the account's unverified email (API_CONTRACT.md §3). Takes no input.
+  resendEmailVerification(): Promise<void>
 }

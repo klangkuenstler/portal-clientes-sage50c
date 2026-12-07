@@ -34,7 +34,7 @@ src/
   stores/
   services/{api.ts,mock/}
   types/
-  utils/{format.ts,status.ts}
+  utils/format.ts
   assets/main.css
 ```
 
@@ -93,9 +93,10 @@ The guide records observed ownership mismatches, missing equipment, private fiel
 
 ## Implemented frontend demo (updated December 2026)
 - The app lives in `megactec-portal/`. Dashboard, repair list/detail and not-found routes are implemented with responsive shared layout components.
-- `src/types/repair.ts` follows `API_CONTRACT.md` §4.1: `PAT` only, `equipment` nullable, `underWarranty` always `null` (warranty is not displayed), the `PAT` observations as the only free text, and `statusHistory`. `src/utils/status.ts` holds a demo copy of the status mapping approved by Megactec on 2026-12-03 (`API_CONTRACT.md` §7) and returns only the portal `key`, label and tone; in production the mapping belongs to the backend and no Sage status code reaches the browser. The demo copy of the table is still compiled into the JavaScript bundle, so a demo build must not be hosted publicly until the fixtures stop using it.
+- `src/types/repair.ts` follows `API_CONTRACT.md` §4.1: `PAT` only, `equipment` nullable, `underWarranty` always `null` (warranty is not displayed), the `PAT` observations as the only free text, and `statusHistory`. The demo fixtures (`src/services/mock/fixtures.ts`) write each status directly as the portal `key`, label and tone approved by Megactec on 2026-12-03 (`API_CONTRACT.md` §7). The frontend holds no Sage → portal status table: the mapping belongs to the backend (`PortalStatusMap`), and `src/__tests__/status.spec.ts` fails if a Sage `StatusID` appears in `index.html` or in `src/` outside the tests.
 - Views access `RepairService.list()` / `get(id)` through `src/services/index.ts`. Only the mock adapter exists; no HTTP endpoints are assumed. The mock list is ordered by latest update and uses one synthetic customer's records.
 - `src/stores/demo.ts` selects normal, empty, error, unauthorised or unavailable scenarios. `useResource` discards stale requests and clears earlier data while reloading. This supports UI demonstrations, not real authentication or access control.
 - A backend implementation must derive the customer scope from the authenticated session, validate Sage state/closure mappings and explicitly exclude `Campos Extra` / internal fields. Client routing and fixture selection do not provide security.
 - Login, activation and recovery screens run on the demo `AuthService` (`src/services/mock/auth.ts`), which follows the contract's rules: `account-exists` and `email-in-use` (only for an email another account holds verified) on activation, email login only with a verified email, and an identifier with `@` treated as an email, otherwise as a phone. It sends no SMS or email and is not real authentication.
+- Notifications (`/notificacoes`) follow `API_CONTRACT.md` §6: `src/types/notification.ts`, `NotificationService` (`list`, `unreadCount`, `markRead`) and its demo in `src/services/mock/notifications.ts`. The demo notifications are built from the status history of the demo repairs; the read state is in memory only. `src/stores/notifications.ts` keeps just the unread count for the menu and is reset when the account changes. "Marcar todas como lidas" sends the IDs on screen (in requests of at most 100), not `{ all: true }`, so a notification the customer has not been shown stays unread. `AuthService.resendEmailVerification()` maps to `POST /api/me/email/verification`; the demo sends nothing and says so. The page that receives the confirmation link (`POST /api/me/email/verify`) is not built.
 - The Windows x86 `50c-API` backend adapter, the HTTP adapters and notification delivery remain future work. The demo does not establish their production readiness.

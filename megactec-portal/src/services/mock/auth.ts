@@ -254,5 +254,15 @@ export function createMockAuthService(delayMs = 200): AuthService {
       await wait()
       writePersistedSession(null)
     },
+
+    // Sends nothing: the demo has no mail server and no verification flow. The contract only
+    // defines the `202` answer; refusing an account with nothing to confirm is the demo's choice.
+    async resendEmailVerification() {
+      await wait()
+      const session = readPersistedSession()
+      if (!session?.email || session.emailVerified) {
+        throw new AuthError('validation', 'Não existe um email por confirmar nesta conta.')
+      }
+    },
   }
 }
