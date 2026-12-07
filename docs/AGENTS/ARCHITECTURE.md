@@ -73,9 +73,10 @@ interface RepairSummary {
 interface RepairDetail extends RepairSummary {
   problemDescription: string | null // Totais -> Observações (ItemTransaction.Comments)
   statusHistory: { id: string; status: RepairStatus; changedAt: string | null }[]
+  parts: { description: string; quantity: number }[] // [] when none; article name and quantity only
 }
 ```
-`API_CONTRACT.md` §4.1 is the authoritative definition; `src/types/repair.ts` follows it.
+`API_CONTRACT.md` §4.1 and §4.6 are the authoritative definition; `src/types/repair.ts` follows them.
 
 ## Service layer rules
 - Components call typed services; services decide whether to use mock or real API.
@@ -94,6 +95,7 @@ The guide records observed ownership mismatches, missing equipment, private fiel
 ## Implemented frontend demo (updated December 2026)
 - The app lives in `megactec-portal/`. Dashboard, repair list/detail and not-found routes are implemented with responsive shared layout components.
 - `src/types/repair.ts` follows `API_CONTRACT.md` §4.1: `PAT` only, `equipment` nullable, `underWarranty` always `null` (warranty is not displayed), the `PAT` observations as the only free text, and `statusHistory`. The demo fixtures (`src/services/mock/fixtures.ts`) write each status directly as the portal `key`, label and tone approved by Megactec on 2026-12-03 (`API_CONTRACT.md` §7). The frontend holds no Sage → portal status table: the mapping belongs to the backend (`PortalStatusMap`), and `src/__tests__/status.spec.ts` fails if a Sage `StatusID` appears in `index.html` or in `src/` outside the tests.
+- Parts applied (`API_CONTRACT.md` §4.6): `RepairDetail.parts` is shown by `src/components/repairs/RepairParts.vue` in the repair detail, as article name and quantity, with a sentence when the list is empty. No value, article reference or free text exists in the type. The demo fixtures list invented parts only and never labour, travel, gas charge, miscellaneous or consumables lines; in the real backend that exclusion is done on the server. `src/__tests__/repairParts.spec.ts` fails if the section shows anything besides the name and the quantity of each part, or if a currency or a money label appears on the page.
 - Views access `RepairService.list()` / `get(id)` through `src/services/index.ts`. Only the mock adapter exists; no HTTP endpoints are assumed. The mock list is ordered by latest update and uses one synthetic customer's records.
 - `src/stores/demo.ts` selects normal, empty, error, unauthorised or unavailable scenarios. `useResource` discards stale requests and clears earlier data while reloading. This supports UI demonstrations, not real authentication or access control.
 - A backend implementation must derive the customer scope from the authenticated session, validate Sage state/closure mappings and explicitly exclude `Campos Extra` / internal fields. Client routing and fixture selection do not provide security.

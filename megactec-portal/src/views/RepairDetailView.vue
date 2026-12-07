@@ -7,6 +7,7 @@ import { formatDate, formatDocumentType } from '@/utils/format'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import ResourceState from '@/components/ui/ResourceState.vue'
+import RepairParts from '@/components/repairs/RepairParts.vue'
 import StatusBadge from '@/components/repairs/StatusBadge.vue'
 
 const route = useRoute()
@@ -101,6 +102,8 @@ const {
               {{ repair.problemDescription ?? 'Sem observações.' }}
             </p>
           </section>
+
+          <RepairParts :parts="repair.parts" />
 
           <section
             v-if="repair.statusHistory.length"

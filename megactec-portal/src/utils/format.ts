@@ -23,6 +23,13 @@ export function formatDate(value: string | null, includeTime = false): string {
   return (includeTime ? dateTimeFormat : dateFormat).format(date)
 }
 
+const quantityFormat = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 3 })
+
+// A plain count of parts: never a currency amount.
+export function formatQuantity(value: number): string {
+  return Number.isFinite(value) ? quantityFormat.format(value) : 'Não disponível'
+}
+
 export function formatDocumentType(documentType: RepairDocumentType): string {
   return documentType === 'PAT' ? 'Pedido de Assistência Técnica (PAT)' : 'Processo de reparação'
 }

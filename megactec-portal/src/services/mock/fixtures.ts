@@ -75,6 +75,10 @@ export const demoRepairs: RepairDetail[] = [
         changedAt: '2026-10-20T09:30:00Z',
       },
     ],
+    // Parts applied on the PAT (API_CONTRACT.md §4.6): invented article names and quantities only.
+    // Labour, travel, gas charge, miscellaneous and consumables lines are not parts and are
+    // never listed, and no value or article reference is ever part of a part.
+    parts: [],
   },
   {
     id: 'demo-repair-2',
@@ -98,6 +102,7 @@ export const demoRepairs: RepairDetail[] = [
         changedAt: '2026-10-27T10:00:00Z',
       },
     ],
+    parts: [{ description: 'Bomba de escoamento', quantity: 1 }],
   },
   {
     id: 'demo-repair-3',
@@ -126,6 +131,10 @@ export const demoRepairs: RepairDetail[] = [
         changedAt: '2026-10-15T14:00:00Z',
       },
     ],
+    parts: [
+      { description: 'Resistência superior do forno', quantity: 1 },
+      { description: 'Termóstato de segurança', quantity: 1 },
+    ],
   },
   {
     id: 'demo-repair-4',
@@ -149,6 +158,11 @@ export const demoRepairs: RepairDetail[] = [
         status: portalStatus.registered,
         changedAt: '2026-03-02T10:00:00Z',
       },
+    ],
+    parts: [
+      { description: 'Rolamento do tambor', quantity: 2 },
+      { description: 'Retentor do tambor', quantity: 1 },
+      { description: 'Correia de transmissão', quantity: 1 },
     ],
   },
   {
@@ -174,6 +188,7 @@ export const demoRepairs: RepairDetail[] = [
         changedAt: '2026-10-22T08:15:00Z',
       },
     ],
+    parts: [],
   },
 ]
 
