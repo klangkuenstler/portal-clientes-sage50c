@@ -248,7 +248,7 @@ parts: { description: string; quantity: number }[]   // [] when none
 **Rules.**
 1. **Excluded references (Megactec, 2026-12-05/07): not parts.** `E001` mão de obra, `E002` deslocação, `E0003` carga de gás, `EDV01` artigo diverso, `MTD01` consumíveis. **[V]** all five exist on `PAT` lines (16,441 / 1,904 / 346 / 369 / 150 lines). Kept in a portal table `PortalExcludedItem(ItemID)` so Megactec can add a reference without a deploy.
 2. **Lines without an item are dropped.** **[V]** 11 `PAT` lines have `ItemType = -1` and no matching item.
-3. **`description` = `ItemNames.Description`, never the line's `Description`.** Megactec stated the line text is always the article name, but **[V]** 308 of the 12,314 remaining lines differ from the article name, so the line text can be hand-edited. Using the article name keeps any hand-typed text away from the customer.
+3. **`description` = `ItemNames.Description`, never the line's `Description`.** Megactec stated the line text is always the article name, but **[V]** 308 of the 12,314 remaining lines differ from the article name, so the line text can be hand-edited. Using the article name keeps any hand-typed text away from the customer. Megactec agreed with this rule (2026-12-07).
 4. **`quantity` = `SaleTransactionDetails.Quantity`** **[V column]**. Lines of the same `ItemID` are summed; a total ≤ 0 is dropped [D].
 5. **Never returned:** any price, cost, discount, tax or total column, `ItemID`, warehouse, lot or serial data.
 
